@@ -17,3 +17,8 @@
 ## WORLD RPG 전환
 
 새 3D 판은 [world-rpg-template](https://github.com/yj-yu/world-rpg-template)의 검증된 엔진과 허가된 에셋을 복제해 별도 작업 폴더에서 만든다. [rpg-core](https://github.com/yj-yu/rpg-core)의 지도 스테이징 및 실제 공간 재현 스킬을 활용한다. 기존 원자료와 공개 버전은 새 엔진의 실제 플레이 검증 이전에 보존한다. 세부 진행은 docs/WORLD-MIGRATION.md를 읽는다.
+
+## 필수 개발 원칙: Copy first, adapt second
+새 기능이나 세계를 구현하기 전에 [docs/COPY-FIRST.md](docs/COPY-FIRST.md)를 읽는다. 기존 엔진, 공용 시스템, 검증된 기능과 에셋을 먼저 조사하고 복제한다. 지역별 설정과 필요한 연결부만 수정한다. 기존 기능의 중복 구현 및 불필요한 엔진 재작성 금지. 재사용 불가 시 원본 SHA, 이유, 최소 수정 범위와 테스트를 HANDOFF.md에 기록한다. 검증된 공통 개선은 호환 저장소에 선택적으로 공유한다. 기존 저장소 구조와 보호 영역을 유지한다. 정상 main 커밋과 배포 검증을 따른다.
+
+Mandatory: read docs/COPY-FIRST.md before implementing new worlds or shared systems. Reuse verified code first; adapt only local data and necessary interfaces. No duplicate engines or mandatory core extraction. Preserve local and protected code, compatibility and independent deployment.
