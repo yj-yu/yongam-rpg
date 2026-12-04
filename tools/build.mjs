@@ -5,7 +5,7 @@ import {renderDocs} from './render-docs.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const out=resolve(root,'dist');
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
-for(const file of ['index.html','style.css','app.js','scene.js','scene-map.js','software-renderer.js','geo.js','icon.svg','vendor','docs','README.md','CONTRIBUTING.md','LICENSE'])await cp(resolve(root,file),resolve(out,file),{recursive:true});
+for(const file of ['index.html','style.css','app.js','scene.js','scene-map.js','software-renderer.js','geo.js','icon.svg','vendor','docs','README.md','CONTRIBUTING.md','HANDOFF.md','LICENSE'])await cp(resolve(root,file),resolve(out,file),{recursive:true});
 await mkdir(resolve(out,'data'),{recursive:true});
 for(const file of ['world.geojson','places.json'])await cp(resolve(root,'data',file),resolve(out,'data',file));
 await writeFile(resolve(out,'.nojekyll'),'');
