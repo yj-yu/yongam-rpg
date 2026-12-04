@@ -18,3 +18,9 @@ Target: a high-quality real-world 3D neighborhood built from the compatible worl
 5. Deploy the verified replacement to main; preserve the prior history and public URL.
 
 Current state: plan and agent entrypoint only. The existing runtime is unchanged; no 3D improvement or deployment is implied by this document.
+
+## 2026-12-04 engine rollout
+
+The template browser test [47346669407](https://github.com/yj-yu/world-rpg-template/actions/runs/47346669407) passed desktop and native Chromium touch movement, rendering, place selection and clearing. The release workflow now assembles the city runtime from pinned WORLD template `52d08e2b0ff61098bf0bdf4f798d74fed91339fb` and RPG Core `58e2ddb4c7948583491d83c32281161cec4578cc`, using the preserved Yongam OSM acquisition and real DEM. It repeats browser QA before Pages deployment. The existing CPU-capable renderer is packaged at `/legacy/`; the new root includes a visible fallback link. No vehicle, multiplayer, model placement, measured facade or real-device performance claims are made. The project owner has requested this project-specific engine reuse; a general upstream redistribution license has not been established, and upstream and third-party notices are retained. This commit configures the rollout, not proof of successful Pages deployment. Inspect the matching Actions run before reporting public availability.
+
+한국어: 새 엔진은 검증된 원본 버전으로 고정해 실제 용암동 OSM과 고도를 다시 조립하며 데스크톱/모바일 브라우저 테스트에 통과한 경우에만 배포합니다. 이전 버전은 legacy 경로에 보존됩니다. 실제 공개 여부는 배포 결과 확인 후 기록합니다.

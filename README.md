@@ -8,6 +8,12 @@
 
 ![용암동 3D 거리의 실제 실행 화면. 외벽은 양식화된 표현입니다.](docs/images/yongam-walk.jpg)
 
+## WORLD 엔진 전환 안내 / Engine transition
+
+새 WORLD 엔진은 실제 DEM과 기존 RPG 이동, 하늘, 자연환경, 조명 시스템을 사용합니다. 새 빌드의 브라우저 검사 통과 후에만 기본 화면을 교체하며, 기존 버전은 [Classic / 이전 버전](https://yj-yu.github.io/yongam-rpg/legacy/)에 보존하도록 배포를 구성했습니다. 아래 기존 기능 설명은 Classic 버전 기준이며, 새 배포 성공 여부는 [Actions](https://github.com/yj-yu/yongam-rpg/actions/workflows/pages.yml)에서 확인하세요. 새 엔진의 건물 높이와 외관은 아직 대부분 추정입니다.
+
+The new WORLD runtime is gated on desktop/mobile browser smoke tests; the previous runtime is retained at /legacy/ upon a successful rollout. The feature descriptions below refer to the classic version until the new release is verified.
+
 ## 둘러보기
 
 - **바로 걷기**: 처음 열면 캐릭터 뒤에서 거리를 바라보는 보행 화면으로 시작합니다. 저장한 위치가 있으면 같은 기기의 마지막 보행 위치를 이어갑니다.
