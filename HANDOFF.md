@@ -69,3 +69,7 @@ The public repository is `yj-yu/yongam-rpg`, and the public app is at `https://y
 `91dea7a4dd40b218bf2ba7c4c7cc38189a1bbd2e`의 [Pages 실행](https://github.com/yj-yu/yongam-rpg/actions/runs/47296624426)이 성공했고, 2026-12-04 08:30 UTC에 공개 주소 `https://yj-yu.github.io/yongam-rpg/`에서 실제 3D 보행 시작, 103동 검색과 이동, Q 회전과 W 이동을 확인했다. 확인한 경로는 CPU 원근 렌더러다.
 
 이 확인에서 망골공원 시작 위치의 두꺼운 장소 표식이 캐릭터를 가리는 문제가 보여, 장소 원기둥은 동네 보기에서만 표시하도록 수정했다. 보행 중에는 장소 이름과 캐릭터 아래의 얇은 링을 사용한다. 이 후속 변경의 소스 및 배포 검증은 허브의 검토 기록에 해당 SHA로 남긴다.
+
+## WORLD RPG 실지형 및 아파트 입면 적용 후보
+
+2026-12-04: WORLD template `07bcdc04f91ebbb3dc9e99a1af90a6505321f781`, RPG Core `f036451861b7f68332f740b1bb9bd9031fddf57a`. [Template 검증](https://github.com/yj-yu/world-rpg-template/actions/runs/47360394740)이 성공하여 해당 버전을 기본 Pages 빌드에 고정한다. 실제 외곽 DEM을 이어 붙이고 기존 지형 표본을 유지한다. 주공1단지 101~105동의 공개 층수 요약과 OSM ID를 연결하고, 미터 높이는 층당 3m로 추정한다. 나머지 대형 아파트의 15층은 시각화 기준이며 건물별 실측 정보가 아니다. 발코니, 난간, 옥상 설비는 직접 생성한 재사용형 절차 에셋이다. 이전 버전은 `/legacy/`에 보존한다. 새 Pages 실행 성공 및 공개 화면은 별도 확인한다.
