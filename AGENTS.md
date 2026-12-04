@@ -13,3 +13,7 @@
 기본 검사: `npm run check`, `npm test`, `npm run build`. 영향을 받는 이동과 화면은 실제 브라우저에서 확인하고 검사 범위를 기록합니다. 단위 검사 통과를 실제 플레이 확인으로 표현하지 않습니다.
 
 사용자가 승인한 일반 main 업데이트와 배포를 진행할 수 있습니다. 커밋 전 원격 최신 상태를 확인하고 병행 작업을 보존합니다. force push, 이력 재작성이나 브랜치 삭제를 하지 않습니다. 새 장소는 독립 저장소로 만들고 검토한 소스 SHA와 실제 배포를 허브에 등록합니다.
+
+## WORLD RPG 전환
+
+새 3D 판은 [world-rpg-template](https://github.com/yj-yu/world-rpg-template)의 검증된 엔진과 허가된 에셋을 복제해 별도 작업 폴더에서 만든다. [rpg-core](https://github.com/yj-yu/rpg-core)의 지도 스테이징 및 실제 공간 재현 스킬을 활용한다. 기존 원자료와 공개 버전은 새 엔진의 실제 플레이 검증 이전에 보존한다. 세부 진행은 docs/WORLD-MIGRATION.md를 읽는다.
