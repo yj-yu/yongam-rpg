@@ -63,3 +63,9 @@ GitHub CLI authentication for `yj-yu` and creation of the public `yj-yu/yongam-r
 - 작업 브라우저는 그래픽 가속을 제공하지 않아 같은 Three 장면을 CPU로 그리는 경로를 확인했다. 실제 WebGL 장치에서의 그림자와 프레임 속도는 확인하지 않았다.
 - `npm run check`, `npm test`, `npm run inventory`, `npm run build` 통과. 기하 검사는 실제 9개 장소 도착과 건물/물 충돌, 다리, 카메라 벽 차단, 저장 복구를 포함한다. 모든 건물을 사진과 대조한 검사는 아니다.
 - GitHub CLI 인증과 저장소 생성, Pages의 `build_type: workflow` 설정을 완료했다. 공개 릴리스의 소스 SHA 및 Pages 실행은 허브의 `worlds.json`과 `docs/YONGAM-REVIEW.md`에서 실제 확인한 값으로 연결한다.
+
+## 공개 실행 후 마무리
+
+`91dea7a4dd40b218bf2ba7c4c7cc38189a1bbd2e`의 [Pages 실행](https://github.com/yj-yu/yongam-rpg/actions/runs/47296624426)이 성공했고, 2026-12-04 08:30 UTC에 공개 주소 `https://yj-yu.github.io/yongam-rpg/`에서 실제 3D 보행 시작, 103동 검색과 이동, Q 회전과 W 이동을 확인했다. 확인한 경로는 CPU 원근 렌더러다.
+
+이 확인에서 망골공원 시작 위치의 두꺼운 장소 표식이 캐릭터를 가리는 문제가 보여, 장소 원기둥은 동네 보기에서만 표시하도록 수정했다. 보행 중에는 장소 이름과 캐릭터 아래의 얇은 링을 사용한다. 이 후속 변경의 소스 및 배포 검증은 허브의 검토 기록에 해당 SHA로 남긴다.

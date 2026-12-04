@@ -337,6 +337,8 @@ export function createWorld({canvas, geojson, places = [], origin, bounds, rende
     const rect = canvas.getBoundingClientRect(), labelScale = rect.width < 600 ? .5 : .55, occupied = [];
     const ordered = markers.slice().sort((a, b) => Number(b.place.id === selectedId) - Number(a.place.id === selectedId) || camera.position.distanceTo(a.label.position) - camera.position.distanceTo(b.label.position));
     for (const item of ordered) {
+      // These are overview markers, not physical objects in the neighborhood.
+      item.pin.visible = mode === 'overview';
       const d = camera.position.distanceTo(item.label.position), s = d * factor * labelScale;
       item.label.scale.set(item.width * s, 64 * s, 1);
       const screen = item.label.position.clone().project(camera), x = (screen.x + 1) * rect.width / 2, y = (1 - screen.y) * rect.height / 2;
