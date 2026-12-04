@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5ef">
+  <meta name="description" content="청주 용암동의 실제 길과 건물을 따라 걷는 열린 가상 동네. 학교, 아파트, 도서관과 망골공원을 만나세요.">
+  <title>용암동 | ETAVERSE</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#place-search" data-i18n="skip">장소 목록으로 건너뛰기</a>
+  <main id="world" aria-label="용암동 가상 공간">
+    <canvas id="scene" tabindex="0" aria-label="용암동 지도. 방향키로 이동하고 마우스로 시선을 바꿀 수 있습니다."></canvas>
+    <div id="fallback" hidden></div>
+    <header class="topbar">
+      <a class="brand" href="https://yj-yu.github.io/univ-rpg/?lang=ko" aria-label="ETAVERSE">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 20V8l10-5 10 5v12l-10 5zM4 8l10 5 10-5M14 13v12M4 20l10-5 10 5"/></svg>
+        <span>ETAVERSE</span>
+      </a>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <div class="location"><span data-i18n="region">청주, 대한민국</span><strong data-i18n="name">용암동</strong></div>
+      <nav class="mode-switch" aria-label="탐색 방식" data-i18n-label="modeLabel">
+        <button id="overview" class="active" aria-pressed="true" data-i18n="overview">동네 보기</button>
+        <button id="walk" aria-pressed="false" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="11" cy="3" r="1.4"/><path d="m7 9 3-3 3 3 3 1M10 6 9 12l-4 5m4-5 4 2 1 4"/></svg><span data-i18n="walk">걸어보기</span></button>
+      </nav>
+      <div class="top-actions">
+        <button id="open-contribute" class="text-button" data-i18n="contribute">함께 만들기</button>
+        <button id="language" class="language" aria-label="Switch to English">EN</button>
+      </div>
+    </header>
+
+    <button id="places-toggle" class="places-toggle" aria-label="장소 찾기" data-i18n-label="findPlace" aria-controls="place-panel" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg><span data-i18n="findPlace">장소 찾기</span></button>
+
+    <aside id="place-panel" class="place-panel" aria-labelledby="panel-title">
+      <div class="panel-head"><span class="eyebrow">CHEONGJU / YONGAM</span><button id="places-close" class="icon-button mobile-only" aria-label="장소 목록 닫기" data-i18n-label="closePlaces">×</button></div>
+      <h1 id="panel-title" data-i18n="name">용암동</h1>
+      <p class="intro" data-i18n="intro">학교를 지나 공원으로.<br>청주의 일상을 잇는 골목.</p>
+      <div class="panel-divider"></div>
+      <label class="search-box" for="place-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg><input id="place-search" type="search" placeholder="어디로 가볼까요?" autocomplete="off" data-i18n-placeholder="search"><span class="sr-only" data-i18n="searchLabel">동네 장소 검색</span></label>
+      <div class="list-label"><span data-i18n="placesLabel">이 동네의 장소</span><span id="place-count"></span></div>
+      <ul id="place-list" class="place-list"></ul>
+      <p id="no-places" class="empty" data-i18n="noPlaces" hidden>검색한 장소가 없어요.</p>
+      <footer class="panel-footer"><span class="status-dot" aria-hidden="true"></span><span data-i18n="realMap">실제 지도에서 시작한 동네</span><button id="open-about" aria-label="자료와 재현 범위 보기" data-i18n-label="aboutLabel">i</button></footer>
+    </aside>
+
+    <section id="place-detail" class="place-detail" aria-labelledby="detail-name" hidden>
+      <button id="detail-close" class="icon-button detail-close" aria-label="장소 정보 닫기" data-i18n-label="closeDetail">×</button>
+      <span id="detail-category" class="eyebrow"></span><h2 id="detail-name"></h2>
+      <p id="detail-description"></p><p id="detail-address" class="address"></p>
+      <div class="detail-actions"><button id="go-place" class="primary"><span data-i18n="goPlace">여기서 걸어보기</span><span aria-hidden="true">↗</span></button><a id="source-place" target="_blank" rel="noopener noreferrer" data-i18n="sourcePlace">장소 출처</a></div>
+      <p id="detail-note" class="detail-note"></p>
+    </section>
+
+    <div class="map-tools" aria-label="지도 도구" data-i18n-label="toolsLabel">
+      <button id="reset-view" class="map-tool" aria-label="동네 전체 다시 보기" data-i18n-label="reset"><span class="compass">N<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 15-6-4-6 4z"/></svg></span></button>
+      <button id="toggle-labels" class="map-tool" aria-pressed="true" aria-label="장소 이름 표시" data-i18n-label="labels">Aa</button>
+      <button id="open-help" class="map-tool" aria-label="조작 방법" data-i18n-label="helpLabel">?</button>
+    </div>
+
+    <section class="position-card" aria-label="현재 위치" data-i18n-label="positionLabel"><div class="mini-map"><svg id="mini-map" viewBox="0 0 160 140" role="img" aria-label="실제 도로와 현재 위치" data-i18n-label="miniLabel"></svg></div><div class="position-copy"><span class="eyebrow" id="position-mode" data-i18n="looking">동네를 바라보는 중</span><strong id="position-name" data-i18n="name">용암동</strong><span id="coordinates">36.61354° N &nbsp; 127.50763° E</span></div></section>
+
+    <div class="walk-hint" id="walk-hint" hidden><kbd>W A S D</kbd><span data-i18n="walkHint">이동</span><span class="hint-dot" aria-hidden="true"></span><span data-i18n="lookHint">화면을 끌어 둘러보기</span></div>
+    <div id="walk-pad" class="walk-pad" aria-label="걷기 버튼" data-i18n-label="walkControls" hidden>
+      <button class="pad-up" data-move="forward" aria-label="앞으로 이동" data-i18n-label="forward">↑</button>
+      <button class="pad-left" data-move="left" aria-label="왼쪽 이동" data-i18n-label="left">←</button>
+      <button class="pad-down" data-move="back" aria-label="뒤로 이동" data-i18n-label="back">↓</button>
+      <button class="pad-right" data-move="right" aria-label="오른쪽 이동" data-i18n-label="right">→</button>
+      <button class="pad-jump" id="jump" aria-label="점프" data-i18n-label="jump"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17h12M10 13V3m-4 4 4-4 4 4"/></svg></button>
+    </div>
+    <div id="load-panel" class="load-panel" role="status"><span class="loading-mark" aria-hidden="true"></span><strong id="load-title" data-i18n="loading">용암동의 길을 불러오는 중</strong><p id="load-description" data-i18n="loadingDescription">실제 지도의 건물과 도로를 준비하고 있어요.</p><button id="retry" class="primary" data-i18n="retry" hidden>다시 불러오기</button></div>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <footer class="attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><button id="open-data" data-i18n="dataNote">지도 기반 재현</button></footer>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <button class="dialog-close icon-button" data-close aria-label="닫기" data-i18n-label="close">×</button><span class="eyebrow">A LITTLE WALK</span><h2 id="help-title" data-i18n="helpTitle">가볍게, 둘러보세요.</h2>
+    <div class="help-grid"><div><h3 data-i18n="overview">동네 보기</h3><p data-i18n="overviewHelp">화면을 끌어 시선을 돌리고, 마우스 휠이나 두 손가락으로 확대해 보세요. 방향키로 중심을 옮길 수 있어요.</p></div><div><h3 data-i18n="walk">걸어보기</h3><p data-i18n="walkHelp">W A S D 또는 방향키로 걷고, 화면을 끌어 주위를 보세요. Q와 E로 시선을 돌릴 수 있어요. 휴대폰에서는 화살표 버튼을 누르세요.</p></div></div>
+    <p class="subtle" data-i18n="helpPosition">장소를 고른 뒤 ‘여기서 걸어보기’를 누르면 가까운 길에서 시작해요. 마지막 보행 위치는 이 기기에 저장됩니다.</p><button class="primary" data-close data-i18n="gotIt">알겠어요</button>
+  </dialog>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <button class="dialog-close icon-button" data-close aria-label="닫기" data-i18n-label="close">×</button><span class="eyebrow">A PLACE, WITH SOURCES</span><h2 id="about-title" data-i18n="aboutTitle">현실에서 가져온 좌표.</h2>
+    <p data-i18n="aboutIntro">용암초등학교, 원봉중학교, 청석고등학교와 주변 아파트, 도서관, 망골공원을 잇는 청주 용암동의 가상 공간입니다.</p>
+    <dl class="facts"><div><dt data-i18n="extentLabel">생활권 범위</dt><dd data-i18n="extent">주요 장소를 감싸는 반경 약 0.72km의 2배</dd></div><div><dt data-i18n="geometryLabel">지도 자료</dt><dd id="geometry-summary">OpenStreetMap, 2026-12-04</dd></div><div><dt data-i18n="groundLabel">현재 표현</dt><dd data-i18n="ground">실제 도로와 건물 외곽선. 지면은 평면이며, 확인된 자료가 없는 높이와 외관은 단순화해 표현했습니다.</dd></div></dl>
+    <p class="subtle" data-i18n="fidelity">장소별 확인 근거와 미확인 항목을 공개합니다. 전 구간 거리뷰, 출입구, 경사와 현재 모습을 모두 확인한 재현은 아닙니다.</p>
+    <div class="dialog-links"><a href="docs/PLACE-SOURCES.html" target="_blank" rel="noopener" data-i18n="placeSources">장소별 근거</a><a href="docs/DATA.html" target="_blank" rel="noopener" data-i18n="mapSources">지도 출처와 이용 조건</a><a href="https://github.com/yj-yu/yongam-rpg" target="_blank" rel="noopener" data-i18n="repository">소스 코드</a></div>
+  </dialog>
+
+  <dialog id="contribute-dialog" class="contribute-dialog" aria-labelledby="contribute-title">
+    <button class="dialog-close icon-button" data-close aria-label="닫기" data-i18n-label="close">×</button><span class="eyebrow">BUILT TOGETHER</span><h2 id="contribute-title" data-i18n="contributeTitle">아는 길 하나부터.</h2>
+    <p data-i18n="contributeIntro">건물의 모습, 길의 연결, 공원의 작은 이야기. 알고 있는 장소를 말로 설명하고, 확인할 수 있는 자료를 더해 주세요.</p>
+    <ol class="contribute-steps"><li><span>01</span><div><strong data-i18n="step1Title">장소를 고르기</strong><p data-i18n="step1">아래 예시에서 고치고 싶은 장소와 내용을 바꿔요.</p></div></li><li><span>02</span><div><strong data-i18n="step2Title">근거를 함께 남기기</strong><p data-i18n="step2">공개 지도 링크나 직접 찍은 사진, 확인한 날짜를 붙여요.</p></div></li><li><span>03</span><div><strong data-i18n="step3Title">변화를 함께 확인하기</strong><p data-i18n="step3">채택된 제안은 코드에 반영됩니다. PR과 반영 커밋으로 변화를 확인할 수 있어요.</p></div></li></ol>
+    <label class="prompt-label" for="prompt-text" data-i18n="promptLabel">말로 시작하는 기여 예시</label><textarea id="prompt-text" rows="6" spellcheck="false"></textarea>
+    <div class="contribute-actions"><button id="copy-prompt" class="primary" data-i18n="copyPrompt">예시 복사</button><a href="https://github.com/yj-yu/yongam-rpg/issues/new?template=place.yml" target="_blank" rel="noopener" data-i18n="suggestPlace">장소 수정 제안하기 ↗</a></div>
+    <p class="subtle" data-i18n="promptNote">이 화면은 요청을 정리하는 예시입니다. 복사만으로 코드나 배포가 자동 변경되지는 않아요.</p>
+    <a class="build-link" href="docs/BUILD-YOUR-NEIGHBORHOOD.html" target="_blank" rel="noopener" data-i18n="buildLink">내 동네도 독립된 세계로 만들고 싶다면 ↗</a>
+  </dialog>
+  <noscript><section class="noscript"><h1>용암동 가상 공간</h1><p>걷기 화면에는 JavaScript가 필요합니다. 장소와 제작 자료는 아래에서 읽을 수 있습니다.</p><a href="docs/PLACE-SOURCES.html">장소 안내와 출처</a> <a href="docs/BUILD-YOUR-NEIGHBORHOOD.html">내 동네 만들기</a></section></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

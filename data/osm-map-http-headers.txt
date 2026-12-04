@@ -1,0 +1,21 @@
+HTTP/1.1 200 OK
+date: Fri, 04 Dec 2026 07:00:54 GMT
+
+HTTP/2 200 
+server: envoy
+content-encoding: identity
+cache-control: private, max-age=0, must-revalidate
+content-disposition: attachment; filename="map.osm"
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+content-type: application/xml; charset=utf-8
+accept-ranges: bytes
+date: Fri, 04 Dec 2026 07:00:55 GMT
+via: 1.1 varnish
+x-served-by: cache-wsi-ysbk1060092-WSI
+x-cache: MISS
+x-cache-hits: 0
+x-timer: S1796367654.115279,VS0,VE1736
+vary: Accept-Encoding
+alt-svc: h3=":443";ma=86400,h3-29=":443";ma=86400,h3-27=":443";ma=86400
+x-envoy-upstream-service-time: 1762
+

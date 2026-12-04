@@ -1,0 +1,11 @@
+{
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "queryFile": "yongam-osm-query.ql",
+  "startedAt": "2026-12-04T06:59:33.017156+00:00",
+  "endedAt": "2026-12-04T06:59:41.708421+00:00",
+  "returnCode": 0,
+  "httpStatus": "406",
+  "stderr": "",
+  "responseFile": "overpass-error-response.html",
+  "dataAcquired": false
+}

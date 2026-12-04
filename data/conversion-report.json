@@ -1,0 +1,397 @@
+{
+  "createdAt": "2026-12-04T07:13:19.561203+00:00",
+  "rawCounts": {
+    "node": 20294,
+    "way": 2923,
+    "relation": 60
+  },
+  "mergedCounts": {
+    "node": 20347,
+    "way": 2925,
+    "relation": 60
+  },
+  "featureCount": 3280,
+  "geometryCounts": {
+    "Point": 370,
+    "MultiPolygon": 9,
+    "Polygon": 1286,
+    "LineString": 1615
+  },
+  "kindCounts": {
+    "poi": 328,
+    "road_node": 49,
+    "school": 35,
+    "crossing": 3,
+    "playground": 21,
+    "sports_ground": 38,
+    "terrain": 14,
+    "building": 847,
+    "landuse": 222,
+    "park": 51,
+    "road": 1596,
+    "waterway": 13,
+    "waterbody": 52,
+    "public_space": 11
+  },
+  "rawHighwayWays": 1596,
+  "buildingFootprints": 847,
+  "buildingHeightEvidence": {
+    "unknown": 844,
+    "osm-tag": 3
+  },
+  "sourceNodeReferencesMissing": 0,
+  "multipolygonCount": 13,
+  "innerRingsPreserved": 2,
+  "sourceVersionConflicts": [],
+  "requestedBBox": [
+    127.49,
+    36.6,
+    127.525,
+    36.632
+  ],
+  "geometryBBox": [
+    127.4424302,
+    36.5130153,
+    127.6148258,
+    36.7218146
+  ],
+  "sourceFiles": [
+    {
+      "file": "raw-osm.osm.gz",
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=127.490,36.600,127.525,36.632",
+      "acquiredAt": "2026-12-04T07:00:58.229274+00:00",
+      "compression": "gzip",
+      "bytes": 400976,
+      "sha256": "3e1a3276cd2724d6f6a77d1186cbc5e5842e2bd54fbe1a98e74cfdcbe276259c",
+      "uncompressedBytes": 5009957,
+      "uncompressedSha256": "2eaf68b11e3792a3d66ad7cebe9747fd5d2f2c3a61c64aedf0f6a020b82270ae",
+      "generator": "openstreetmap-cgimap 2.1.1 (3484651 spike-08.openstreetmap.org)",
+      "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    {
+      "file": "raw-relation-9081692.osm.gz",
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9081692/full",
+      "acquiredAt": "2026-12-04T07:04:29.193129+00:00",
+      "compression": "gzip",
+      "bytes": 10206,
+      "sha256": "3829734bbae4934e696da92840d5f937359a00f16395b17347faae012f0a8f8c",
+      "uncompressedBytes": 117967,
+      "uncompressedSha256": "3eaf848a5d7a061c99c5556f8a5ad5610fa02463b76a796bc32679ae0c017496",
+      "generator": "openstreetmap-cgimap 2.1.1 (3737677 spike-08.openstreetmap.org)",
+      "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    {
+      "file": "raw-relation-9081709.osm.gz",
+      "url": "https://api.openstreetmap.org/api/0.6/relation/9081709/full",
+      "acquiredAt": "2026-12-04T07:04:30.023059+00:00",
+      "compression": "gzip",
+      "bytes": 13861,
+      "sha256": "e80fbc077c2f844bf7ae16537f200fd804aed3bcc0f9437bae90513c6dbed80d",
+      "uncompressedBytes": 169835,
+      "uncompressedSha256": "c20f754c8c4cf96048406d011717be6a8c41d7bf44f57d2e571104dfc55106d6",
+      "generator": "openstreetmap-cgimap 2.1.1 (3615023 spike-08.openstreetmap.org)",
+      "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors"
+    }
+  ],
+  "omitted": [
+    {
+      "id": "relation/10726324",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 137
+    },
+    {
+      "id": "relation/10726325",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 103
+    },
+    {
+      "id": "relation/10726326",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 61
+    },
+    {
+      "id": "relation/10726327",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 56
+    },
+    {
+      "id": "relation/10726328",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 57
+    },
+    {
+      "id": "relation/10726331",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "network",
+      "missingMemberCount": 15
+    },
+    {
+      "id": "relation/10755949",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 101
+    },
+    {
+      "id": "relation/10985160",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "network",
+      "missingMemberCount": 33
+    },
+    {
+      "id": "relation/11000585",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 45
+    },
+    {
+      "id": "relation/11000586",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 46
+    },
+    {
+      "id": "relation/11000599",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 118
+    },
+    {
+      "id": "relation/11000600",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 87
+    },
+    {
+      "id": "relation/11005936",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 82
+    },
+    {
+      "id": "relation/12119317",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 61
+    },
+    {
+      "id": "relation/12119318",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 95
+    },
+    {
+      "id": "relation/12119319",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 104
+    },
+    {
+      "id": "relation/12397681",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 74
+    },
+    {
+      "id": "relation/12535672",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 128
+    },
+    {
+      "id": "relation/12535673",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 71
+    },
+    {
+      "id": "relation/12535674",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 105
+    },
+    {
+      "id": "relation/12535676",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 52
+    },
+    {
+      "id": "relation/13098289",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 74
+    },
+    {
+      "id": "relation/13098290",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 55
+    },
+    {
+      "id": "relation/13098291",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 52
+    },
+    {
+      "id": "relation/13098293",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 27
+    },
+    {
+      "id": "relation/13098294",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 27
+    },
+    {
+      "id": "relation/16322307",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 11
+    },
+    {
+      "id": "relation/17892051",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/17892052",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/17892053",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/17892054",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 1
+    },
+    {
+      "id": "relation/17892055",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/18405756",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/18405757",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/18405758",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/18405759",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/18405760",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/18405761",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/18408388",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/18408389",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "restriction",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/20199441",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "site",
+      "missingMemberCount": 0
+    },
+    {
+      "id": "relation/2541042",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "boundary",
+      "missingMemberCount": 15
+    },
+    {
+      "id": "relation/2541043",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "boundary",
+      "missingMemberCount": 46
+    },
+    {
+      "id": "relation/7883995",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 625
+    },
+    {
+      "id": "relation/7897838",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 47
+    },
+    {
+      "id": "relation/7946187",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "route",
+      "missingMemberCount": 171
+    },
+    {
+      "id": "relation/9842460",
+      "reason": "Non-area relation retained in raw OSM only; not a reconstructed local outline.",
+      "relationType": "boundary",
+      "missingMemberCount": 16
+    },
+    {
+      "id": "way/508092694",
+      "reason": "Administrative boundary fragments are retained in raw OSM only; extraction rectangle is not a legal neighborhood boundary."
+    }
+  ],
+  "notes": [
+    "OSM is mapped source evidence, not a survey of every current facade or building use. Unmapped gaps remain empty.",
+    "The requested bounding box is an acquisition extent, not a verified legal or administrative Yongam-dong boundary.",
+    "Whole source ways and relation holes are preserved; some coordinates extend beyond the requested rectangle. Apply display clipping without replacing source geometries.",
+    "No synthetic roads, building footprints, heights, floors, door positions or administrative boundaries were added.",
+    "Most mapped buildings lack height and floor tags. Any renderer default is a visualization assumption and must remain separate from source data.",
+    "The duplicate Wonbong school name and the combined Jugong 1/2 area require independent verification; see per-feature reviewWarnings.",
+    "OSM basketball node/9130230462 is a point inside Manggol park. It does not establish the court footprint or dimensions.",
+    "No DEM was acquired for this version. Map coordinates contain no terrain surface; the runtime uses a flat ground plane and must label it as an approximation."
+  ]
+}

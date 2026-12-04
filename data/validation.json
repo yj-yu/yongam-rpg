@@ -1,0 +1,58 @@
+{
+  "validatedAt": "2026-12-04T07:13:19.746226+00:00",
+  "worldGeoJSONSha256": "431fae8b549b11c8b5dc843e775bd40eb81e0c442f6d84cfd189435e3d480d4f",
+  "features": 3280,
+  "allTagsMatchRawOSM": true,
+  "inventedCoordinateCount": 0,
+  "changedWayGeometryCount": 0,
+  "unclosedPolygonRingCount": 0,
+  "uniqueSourceIdCount": 3280,
+  "buildingFeatureCount": 847,
+  "buildingExteriorRingCount": 854,
+  "schoolAmenityCounts": {
+    "kindergarten": 4,
+    "school": 31
+  },
+  "parkLeisureCounts": {
+    "park": 50,
+    "garden": 1
+  },
+  "roadGraph": {
+    "wayCount": 1596,
+    "originalNodeCount": 7224,
+    "connectedComponents": 10,
+    "largestComponentNodeCount": 6835,
+    "note": "Edges follow consecutive source OSM node IDs. No geometric crossing is joined unless OSM shares the node ID. Disconnected components are not patched."
+  },
+  "schoolAnchorChecks": [
+    {
+      "name": "용암초등학교",
+      "featureId": "way/453250812",
+      "anchorLonLat": [
+        127.508077,
+        36.613931
+      ],
+      "anchorInsideSourceFootprint": true
+    },
+    {
+      "name": "원봉중학교",
+      "featureId": "way/453250803",
+      "anchorLonLat": [
+        127.505678,
+        36.614134
+      ],
+      "anchorInsideSourceFootprint": true
+    },
+    {
+      "name": "청석고등학교",
+      "featureId": "way/453250808",
+      "anchorLonLat": [
+        127.5061118,
+        36.6152126
+      ],
+      "anchorInsideSourceFootprint": true
+    }
+  ],
+  "manggolBasketballPointInsidePark": true,
+  "geometryReviewScope": "Source integrity and topology closure only. Facades, dimensions, current use, terrain elevations and walkability were not verified by this conversion audit."
+}

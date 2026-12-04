@@ -1,0 +1,6 @@
+dist/
+_site/
+.openai/
+node_modules/
+.DS_Store
+*.log

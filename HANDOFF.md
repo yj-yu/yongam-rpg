@@ -1,0 +1,65 @@
+# 용암동 구현 인계
+
+## 목표
+
+청주 용암동의 실제 도로와 건물을 바탕으로 걸을 수 있는 가상 동네를 만들고 `yj-yu/yongam-rpg`에서 독립적으로 배포한다. 검토한 구현과 공개 배포를 `yj-yu/univ-rpg` 허브의 도시 사례에 연결한다.
+
+## 구현
+
+- 정적 HTML/JS 앱, 공식 MIT Three.js를 로컬 포함
+- 실제 OSM 지물과 근거가 있는 장소 데이터
+- 최초 진입부터 원근 보행, 개관 전환, 장소 검색과 선택, 안전한 인근 길에서 보행, 건물 충돌
+- 한국어/영어, 키보드/터치, 달리기와 점프, 입력 해제, 기기 내 위치 저장
+- WebGL 기본 원근 장면. 지원되지 않으면 동일한 Three 장면을 CPU로 원근 렌더링하고, 두 렌더러 모두 실패할 때만 `app.js`의 정적 SVG 지도와 장소 목록을 제공
+- 말로 쓰는 기여 예시, Issue 양식, PR과 실제 반영 크레딧 절차
+- 원자료 압축본과 재현 가능한 변환 및 검증
+
+## 정확성
+
+공식 학교 지도 대표점 3개와 OSM 대조 위치 6개를 쓴다. 큰사랑약국은 공식 주소만 확인되어 `coordinates: null`이며 마커를 만들지 않는다. 103동은 `way/452961491`에 별도 근거로 연결했다. 주공1/2단지의 합쳐진 OSM 부지와 중학교 중복 태그 경고를 보존한다.
+
+지면은 평면, 미확인 건물 높이는 9m 표현이다. 확인한 OSM 높이/층수를 우선 적용한다. 공식 도서관 지상 층수는 별도 장소 자료에 기록하며, 실제 건물 외곽과 대응을 확인한 경우에만 형상 높이에 적용한다. 전 구간 거리뷰, 표고나 출입구를 모두 확인했다고 주장하지 않는다. 공개 사진은 관찰 근거로만 사용하고 자산으로 복제하지 않았다.
+
+## 기록
+
+실제 브라우저 QA와 배포 확인 결과는 작업 완료 시 이 파일에 이어서 기록한다. 코드 검사, 브라우저 확인, Git 푸시와 공개 배포를 구분한다.
+
+## 2026-12-04 이전 Canvas 구현의 확인 기록
+
+다음은 원근 장면으로 전환하기 전의 기록이다. 현재 기본 장면과 최종 터치 입력의 검증 결과로 사용하지 않는다.
+
+- 이전 Canvas 지도 보행: 실제 도로와 건물 표시, 103동 선택, 안전한 길에서 보행 시작, 키보드에 따른 좌표 변화 확인.
+- 한국어/영어 전환, 기여 대화상자, 예시 복사 후 성공 안내 확인.
+- 새로고침 전후 보행 위치 36.61428 N / 127.50869 E가 동일하게 복원됨을 확인. 이는 QA용 공개 경로 좌표이며 실제 사람의 위치가 아니다.
+- 390px 한국어와 320px 영어 화면에서 가로 넘침 없음. 작은 화면의 영문 탐색 버튼 겹침을 수정했다. 최종 터치 이동 버튼은 다시 확인할 항목이다.
+- 실제 9개 장소 도착, 건물 및 물 충돌, 실제 다리 11곳 통과는 지리/API 검사로 확인.
+- 60/10/5/4fps에서 2초 동안 5.4m 이동하는 API 검사 통과. 최신 인물 표현과 시간 보정은 최종 브라우저 재확인 대상이다.
+- 당시 WebGL 경로는 작업 브라우저의 GPU가 비활성화되어 실제 렌더링 검증을 완료하지 못했다.
+
+## 현재 기본 구현과 공개 준비
+
+사용자는 관악/KAIST처럼 3D 거리 안에서 걷는 구현을 명확히 요구했다. `app.js`는 `scene.js`의 원근 세계를 호출하고 `setMode('walk')`로 시작한다. GPU가 없으면 같은 장면과 카메라를 CPU 렌더러로 표시한다. 모바일 이동 버튼과 점프 버튼을 연결했다. `scene-map.js`는 현재 앱에서 호출하지 않는 이전 코드다. 최종 복구 화면은 `app.js`에서 실제 지도 자료로 그리는 정적 SVG이며 보행 기능을 대신하지 않는다.
+
+GitHub CLI의 `yj-yu` 인증과 공개 저장소 `yj-yu/yongam-rpg` 생성은 완료했다. 최종 코드 푸시, Pages 성공 실행, 공개 주소의 실제 동작 및 허브 등록은 각각 확인한 후 별도 기록한다. 예정 주소는 `https://yj-yu.github.io/yongam-rpg/`이며 주소의 존재만으로 배포 성공을 선언하지 않는다.
+
+## 최종 원근 장면 QA와 배포 기록
+
+현재 원근 장면의 실제 브라우저 QA를 진행 중이다. 첫 보행 화면, 장소 이동, 한영 전환, 저장 재개, 좁은 화면의 이동 및 점프와 실패 복구를 확인한 뒤 결과를 여기에 추가한다. 작업 브라우저에서 확인한 CPU 경로와 GPU가 필요한 WebGL 경로를 구분하며, 아직 실제로 확인하지 않은 WebGL 렌더링의 완료를 주장하지 않는다. 검토한 전체 SHA, 해당 SHA의 성공한 Pages 실행 URL과 관찰한 공개 실행 주소는 실제 값이 확정되면 기록한다.
+
+## English status
+
+The current app starts in the street-level perspective scene through `scene.js` and `setMode('walk')`. It uses WebGL where available and renders the same scene through the CPU fallback otherwise. Touch movement and jump buttons are connected. The older `scene-map.js` is not used by the app; the last recovery view is the static SVG map in `app.js`.
+
+GitHub CLI authentication for `yj-yu` and creation of the public `yj-yu/yongam-rpg` repository are complete. Final perspective-scene browser QA, code push, Pages deployment and hub registration must each receive their own observed record. The earlier Canvas checks above do not verify the new default renderer. CPU observations do not establish WebGL device verification, and the planned public address is not evidence of a successful deployment.
+
+## 2026-12-04 최종 원근 장면 확인
+
+- 실제 브라우저에서 기본 3인칭 3D 거리 장면, 캐릭터, 외벽, 원근과 앞뒤 가림을 확인했다. 드래그 및 Q/E 회전과 키보드 이동에 따라 장면과 좌표가 바뀌었다.
+- 용암주공1단지 103동을 검색해 선택하고 가까운 공개 길에서 걸었다. 동네 보기 전환 시 같은 건물과 길의 입체 개관을 확인했다.
+- 마지막 보행 위치 36.61428 N / 127.50871 E를 새로고침 후 복원했다. 이는 가상 플레이의 QA 좌표이며 사람의 실제 위치가 아니다.
+- 한국어/영어 화면과 최종 390px 한국어 및 320px 영어 레이아웃을 확인했다. 가로 넘침은 없었다. 모바일 이동 버튼을 누르는 동안 좌표가 변하고 해제 후 멈췄다. 점프 버튼을 누른 직후 캐릭터가 지면 표식 위로 떠오른 장면을 확인했다.
+- 불투명 면의 삼각형 틈 보정 후 캐릭터에 나타나던 밝은 선이 사라졌고, 근거리 외벽의 색과 창 모듈이 표시됐다. 창 배치는 실제 외벽을 확인한 기록이 아닌 양식화된 그래픽이다.
+- 실제 실행 캡처는 `docs/images/yongam-walk.jpg`, `docs/images/yongam-overview.jpg`다. 로컬 미리 보기에서 현재 소스를 실행해 얻은 이미지이며 생성 이미지가 아니다. © OpenStreetMap contributors 표시를 포함한다.
+- 작업 브라우저는 그래픽 가속을 제공하지 않아 같은 Three 장면을 CPU로 그리는 경로를 확인했다. 실제 WebGL 장치에서의 그림자와 프레임 속도는 확인하지 않았다.
+- `npm run check`, `npm test`, `npm run inventory`, `npm run build` 통과. 기하 검사는 실제 9개 장소 도착과 건물/물 충돌, 다리, 카메라 벽 차단, 저장 복구를 포함한다. 모든 건물을 사진과 대조한 검사는 아니다.
+- GitHub CLI 인증과 저장소 생성, Pages의 `build_type: workflow` 설정을 완료했다. 공개 릴리스의 소스 SHA 및 Pages 실행은 허브의 `worlds.json`과 `docs/YONGAM-REVIEW.md`에서 실제 확인한 값으로 연결한다.

@@ -1,0 +1,36 @@
+name: 장소 수정 제안 / Place update
+description: 아는 장소를 말로 설명하고 확인 자료를 더해 주세요. Describe a place and share evidence.
+title: '[장소] '
+body:
+  - type: input
+    id: place
+    attributes:
+      label: 장소 / Place
+      description: 장소 이름 또는 공개 지도 링크를 남겨 주세요. Name or public map link.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: 무엇을 고치면 좋을까요? / What should change?
+      placeholder: 길 연결, 건물 모습, 이름, 번역 등 작은 수정도 환영합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 확인 자료와 날짜 / Evidence and date
+      description: 공개 출처나 직접 찍은 사진을 붙여 주세요. 미확인 부분은 그렇게 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: rights
+    attributes:
+      label: 자료 이용 조건 / Permission to use the material
+      description: 직접 찍은 사진인지, 어떤 조건으로 사용할 수 있는지 알려 주세요. 개인 정보는 올리지 마세요.
+  - type: checkboxes
+    id: credit
+    attributes:
+      label: 선택 사항 / Optional
+      options:
+        - label: 실제 반영 후 공개 크레딧에 사용할 이름을 별도로 협의하고 싶습니다. / I would like to discuss an optional public credit after implementation.

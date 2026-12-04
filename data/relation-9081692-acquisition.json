@@ -1,0 +1,12 @@
+{
+  "endpoint": "https://api.openstreetmap.org/api/0.6/relation/9081692/full",
+  "startedAt": "2026-12-04T07:04:21.757217+00:00",
+  "endedAt": "2026-12-04T07:04:29.193129+00:00",
+  "returnCode": 0,
+  "httpStatus": "200",
+  "stderr": "",
+  "responseFile": "raw-relation-9081692.osm",
+  "archivedResponseFile": "raw-relation-9081692.osm.gz",
+  "uncompressedSha256": "3eaf848a5d7a061c99c5556f8a5ad5610fa02463b76a796bc32679ae0c017496",
+  "archiveSha256": "3829734bbae4934e696da92840d5f937359a00f16395b17347faae012f0a8f8c"
+}
