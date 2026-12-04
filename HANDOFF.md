@@ -22,7 +22,7 @@
 
 ## 기록
 
-실제 브라우저 QA와 배포 확인 결과는 작업 완료 시 이 파일에 이어서 기록한다. 코드 검사, 브라우저 확인, Git 푸시와 공개 배포를 구분한다.
+실제 브라우저 QA와 배포 확인 결과를 아래에 기록한다. 코드 검사, 브라우저 확인, Git 푸시와 공개 배포를 구분한다.
 
 ## 2026-12-04 이전 Canvas 구현의 확인 기록
 
@@ -36,21 +36,21 @@
 - 60/10/5/4fps에서 2초 동안 5.4m 이동하는 API 검사 통과. 최신 인물 표현과 시간 보정은 최종 브라우저 재확인 대상이다.
 - 당시 WebGL 경로는 작업 브라우저의 GPU가 비활성화되어 실제 렌더링 검증을 완료하지 못했다.
 
-## 현재 기본 구현과 공개 준비
+## 현재 기본 구현
 
 사용자는 관악/KAIST처럼 3D 거리 안에서 걷는 구현을 명확히 요구했다. `app.js`는 `scene.js`의 원근 세계를 호출하고 `setMode('walk')`로 시작한다. GPU가 없으면 같은 장면과 카메라를 CPU 렌더러로 표시한다. 모바일 이동 버튼과 점프 버튼을 연결했다. `scene-map.js`는 현재 앱에서 호출하지 않는 이전 코드다. 최종 복구 화면은 `app.js`에서 실제 지도 자료로 그리는 정적 SVG이며 보행 기능을 대신하지 않는다.
 
-GitHub CLI의 `yj-yu` 인증과 공개 저장소 `yj-yu/yongam-rpg` 생성은 완료했다. 최종 코드 푸시, Pages 성공 실행, 공개 주소의 실제 동작 및 허브 등록은 각각 확인한 후 별도 기록한다. 예정 주소는 `https://yj-yu.github.io/yongam-rpg/`이며 주소의 존재만으로 배포 성공을 선언하지 않는다.
+공개 저장소는 `yj-yu/yongam-rpg`, 실행 주소는 `https://yj-yu.github.io/yongam-rpg/`다. 코드 푸시, Pages 성공 실행, 공개 주소의 실제 동작 및 허브 등록은 각각 확인한 기록으로 구분한다.
 
 ## 최종 원근 장면 QA와 배포 기록
 
-현재 원근 장면의 실제 브라우저 QA를 진행 중이다. 첫 보행 화면, 장소 이동, 한영 전환, 저장 재개, 좁은 화면의 이동 및 점프와 실패 복구를 확인한 뒤 결과를 여기에 추가한다. 작업 브라우저에서 확인한 CPU 경로와 GPU가 필요한 WebGL 경로를 구분하며, 아직 실제로 확인하지 않은 WebGL 렌더링의 완료를 주장하지 않는다. 검토한 전체 SHA, 해당 SHA의 성공한 Pages 실행 URL과 관찰한 공개 실행 주소는 실제 값이 확정되면 기록한다.
+실제 원근 장면과 공개 실행의 관찰은 아래 기록을 따른다. 작업 브라우저에서 확인한 CPU 경로와 GPU가 필요한 WebGL 경로를 구분하며, 실제로 확인하지 않은 WebGL 렌더링의 완료를 주장하지 않는다. 허브는 검토한 전체 SHA, 해당 SHA의 성공한 Pages 실행 URL과 관찰한 공개 실행 주소를 함께 기록한다.
 
 ## English status
 
 The current app starts in the street-level perspective scene through `scene.js` and `setMode('walk')`. It uses WebGL where available and renders the same scene through the CPU fallback otherwise. Touch movement and jump buttons are connected. The older `scene-map.js` is not used by the app; the last recovery view is the static SVG map in `app.js`.
 
-GitHub CLI authentication for `yj-yu` and creation of the public `yj-yu/yongam-rpg` repository are complete. Final perspective-scene browser QA, code push, Pages deployment and hub registration must each receive their own observed record. The earlier Canvas checks above do not verify the new default renderer. CPU observations do not establish WebGL device verification, and the planned public address is not evidence of a successful deployment.
+The public repository is `yj-yu/yongam-rpg`, and the public app is at `https://yj-yu.github.io/yongam-rpg/`. Perspective-scene browser QA, code push, Pages deployment and hub registration each have separate observed records below or in the hub review. The earlier Canvas checks above do not verify the new default renderer. CPU observations do not establish WebGL device verification, and a URL alone is not evidence of a successful deployment.
 
 ## 2026-12-04 최종 원근 장면 확인
 

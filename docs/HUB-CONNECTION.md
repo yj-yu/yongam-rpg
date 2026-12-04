@@ -182,7 +182,7 @@ node tools/check.mjs
 node tools/build-static.mjs
 ```
 
-카탈로그만 좁혀 확인할 때는 `node tests/catalog.test.cjs`를 사용할 수 있다. 현재 기본 검사는 통과했지만, 이는 아직 추가하지 않은 용암 항목의 배포를 검증한 결과가 아니다.
+카탈로그만 좁혀 확인할 때는 `node tests/catalog.test.cjs`를 사용할 수 있다. 형식 검사 통과는 해당 항목의 배포나 실제 보행을 검증한 결과가 아니다. 실제 용암 연결의 검토 소스와 배포 기록은 허브의 `worlds.json` 및 `docs/YONGAM-REVIEW.md`에서 관리한다.
 
 추가 후 `EtaverseCatalog.create(games, worlds, status)`에서 다음을 확인한다.
 
