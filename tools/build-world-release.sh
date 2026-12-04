@@ -5,8 +5,8 @@ cd "$(dirname "$0")/.."
 root="$PWD"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-template_sha=07bcdc04f91ebbb3dc9e99a1af90a6505321f781
-core_sha=f036451861b7f68332f740b1bb9bd9031fddf57a
+template_sha=7784fa7e3f915f2101a9ef7d52583f25c8fdd223
+core_sha=97df1869b6c165545002ca39b7f2539107561c66
 clone_pinned() {
   git init -q "$1"
   git -C "$1" remote add origin "https://github.com/yj-yu/$2.git"
@@ -32,6 +32,7 @@ python "$work/core/tools/road_evidence.py" "$stage"
 python "$work/core/tools/apply_height_evidence.py" "$stage" "$work/template/examples/yongam-height-evidence.json"
 python "$work/core/tools/surrounding_dem.py" "$stage"
 python "$work/template/tools/check_staged_map.py" "$stage"
+bash "$work/template/tools/prepare_shop_data.sh" "$work/core" "$stage"
 python "$work/template/tools/build_city.py" "$stage" "$work/city"
 for f in "$work/city/"*.js; do node --check "$f"; done
 # Build the existing independent renderer first; retain it as a fully working fallback.
@@ -57,7 +58,7 @@ p=Path("dist/city.css")
 p.write_text(p.read_text(encoding="utf-8")+'\n#legacy-link{position:fixed;z-index:30;right:8px;bottom:22px;background:#f8fafce8;color:#16303b;padding:5px 8px;font:11px system-ui;border-radius:6px;text-decoration:none}\n',encoding="utf-8")
 PY
 cat > dist/ENGINE-NOTICES.txt <<'EOF'
-World RPG city runtime: yj-yu/world-rpg-template revision 07bcdc04f91ebbb3dc9e99a1af90a6505321f781
+World RPG city runtime: yj-yu/world-rpg-template revision 7784fa7e3f915f2101a9ef7d52583f25c8fdd223
 Public compatible engine source: yj-yu/kyungpook-rpg c3c4cbe2aa5511e8f15a0d43a3fd63fe934aec49.
 Project-specific reuse for Yongam RPG requested by the project owner. No blanket license is asserted for upstream project code; retain source attribution and all original notices.
 Three.js: MIT, see THREE-LICENSE.txt.
@@ -72,7 +73,7 @@ python - <<'PY'
 import json
 from pathlib import Path
 p=Path("dist/city-build.json")
-d=json.loads(p.read_text());d["status"]="browser-smoke-tested";d["template_revision"]="07bcdc04f91ebbb3dc9e99a1af90a6505321f781";d["core_revision"]="f036451861b7f68332f740b1bb9bd9031fddf57a"
+d=json.loads(p.read_text());d["status"]="browser-smoke-tested";d["template_revision"]="7784fa7e3f915f2101a9ef7d52583f25c8fdd223";d["core_revision"]="97df1869b6c165545002ca39b7f2539107561c66"
 p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n")
 PY
 test -s dist/legacy/index.html

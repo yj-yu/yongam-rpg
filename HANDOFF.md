@@ -73,3 +73,7 @@ The public repository is `yj-yu/yongam-rpg`, and the public app is at `https://y
 ## WORLD RPG 실지형 및 아파트 입면 적용 후보
 
 2026-12-04: WORLD template `07bcdc04f91ebbb3dc9e99a1af90a6505321f781`, RPG Core `f036451861b7f68332f740b1bb9bd9031fddf57a`. [Template 검증](https://github.com/yj-yu/world-rpg-template/actions/runs/47360394740)이 성공하여 해당 버전을 기본 Pages 빌드에 고정한다. 실제 외곽 DEM을 이어 붙이고 기존 지형 표본을 유지한다. 주공1단지 101~105동의 공개 층수 요약과 OSM ID를 연결하고, 미터 높이는 층당 3m로 추정한다. 나머지 대형 아파트의 15층은 시각화 기준이며 건물별 실측 정보가 아니다. 발코니, 난간, 옥상 설비는 직접 생성한 재사용형 절차 에셋이다. 이전 버전은 `/legacy/`에 보존한다. 새 Pages 실행 성공 및 공개 화면은 별도 확인한다.
+
+## WORLD 상권 적용 후보
+
+Template 7784fa7e3f915f2101a9ef7d52583f25c8fdd223, RPG Core 97df1869b6c165545002ca39b7f2539107561c66. [Template test 47364304076](https://github.com/yj-yu/world-rpg-template/actions/runs/47364304076) passed 16 fixtures, desktop/mobile browser tests and source checksum. 2,106 dated shop records (2,065 SEMAS June 2025; 41 OSM), 227 unique footprint matches, 1,879 unmatched, 118 illustrative frontage candidates, 46 eligible buildings; two buildings with illustrative storefronts near spawn in QA. No observed real storefront faces or current opening status established. This release pin repeats QA before publishing; verify Pages separately. Preserve legacy and original evidence.
