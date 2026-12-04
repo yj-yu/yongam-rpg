@@ -5,8 +5,8 @@ cd "$(dirname "$0")/.."
 root="$PWD"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-template_sha=7784fa7e3f915f2101a9ef7d52583f25c8fdd223
-core_sha=97df1869b6c165545002ca39b7f2539107561c66
+template_sha=2f10c8a9c201bc3b147edbedb4e87de044824780
+core_sha=db34579f13b2514095555bad964c8bccb7e9b834
 clone_pinned() {
   git init -q "$1"
   git -C "$1" remote add origin "https://github.com/yj-yu/$2.git"
@@ -29,6 +29,7 @@ cp "$work/template/upstream/tools/build_campus.py" "$stage/tools/build_campus.py
 python "$stage/tools/build_campus.py"
 python "$work/core/tools/classify_city.py" "$stage"
 python "$work/core/tools/road_evidence.py" "$stage"
+python "$work/core/tools/road_profile.py" "$stage"
 python "$work/core/tools/apply_height_evidence.py" "$stage" "$work/template/examples/yongam-height-evidence.json"
 python "$work/core/tools/surrounding_dem.py" "$stage"
 python "$work/template/tools/check_staged_map.py" "$stage"
@@ -58,10 +59,12 @@ p=Path("dist/city.css")
 p.write_text(p.read_text(encoding="utf-8")+'\n#legacy-link{position:fixed;z-index:30;right:8px;bottom:22px;background:#f8fafce8;color:#16303b;padding:5px 8px;font:11px system-ui;border-radius:6px;text-decoration:none}\n',encoding="utf-8")
 PY
 cat > dist/ENGINE-NOTICES.txt <<'EOF'
-World RPG city runtime: yj-yu/world-rpg-template revision 7784fa7e3f915f2101a9ef7d52583f25c8fdd223
+World RPG city runtime: yj-yu/world-rpg-template revision 2f10c8a9c201bc3b147edbedb4e87de044824780
 Public compatible engine source: yj-yu/kyungpook-rpg c3c4cbe2aa5511e8f15a0d43a3fd63fe934aec49.
 Project-specific reuse for Yongam RPG requested by the project owner. No blanket license is asserted for upstream project code; retain source attribution and all original notices.
-Three.js: MIT, see THREE-LICENSE.txt.
+Three.js and GLTFLoader: MIT, see THREE-LICENSE.txt.
+CC0 model packs: see models/cc0/CREDITS.txt, models/kenney/License-*.txt and provenance/assets-manifest.json.
+Road profiles distinguish tagged evidence from illustrative widths, surfaces and markings. Grade-separated road decks remain unresolved.
 Geography: © OpenStreetMap contributors, ODbL 1.0; Mapzen Terrarium terrain tiles (AWS).
 Building heights without evidence are illustrative estimates; no verified survey is asserted.
 Legacy code: see legacy/LICENSE and legacy/vendor/THREE-LICENSE.txt.
@@ -73,7 +76,7 @@ python - <<'PY'
 import json
 from pathlib import Path
 p=Path("dist/city-build.json")
-d=json.loads(p.read_text());d["status"]="browser-smoke-tested";d["template_revision"]="7784fa7e3f915f2101a9ef7d52583f25c8fdd223";d["core_revision"]="97df1869b6c165545002ca39b7f2539107561c66"
+d=json.loads(p.read_text());d["status"]="browser-smoke-tested";d["template_revision"]="2f10c8a9c201bc3b147edbedb4e87de044824780";d["core_revision"]="db34579f13b2514095555bad964c8bccb7e9b834"
 p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n")
 PY
 test -s dist/legacy/index.html
