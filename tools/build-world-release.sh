@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 root="$PWD"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-template_sha=07ee1e25db0be50bcf6a6da85cebd754b91a94e0
+template_sha=6d661b92fdadffa1b1db7357128121533f8d369f
 core_sha=7bd651ee435aaf9398d6d7be729bc916a5c18830
 clone_pinned() {
   git init -q "$1"
@@ -60,7 +60,7 @@ p=Path("dist/city.css")
 p.write_text(p.read_text(encoding="utf-8")+'\n#legacy-link{position:fixed;z-index:30;right:8px;bottom:22px;background:#f8fafce8;color:#16303b;padding:5px 8px;font:11px system-ui;border-radius:6px;text-decoration:none}\n',encoding="utf-8")
 PY
 cat > dist/ENGINE-NOTICES.txt <<'EOF'
-World RPG city runtime: yj-yu/world-rpg-template revision 07ee1e25db0be50bcf6a6da85cebd754b91a94e0
+World RPG city runtime: yj-yu/world-rpg-template revision 6d661b92fdadffa1b1db7357128121533f8d369f
 Public compatible engine source: yj-yu/kyungpook-rpg c3c4cbe2aa5511e8f15a0d43a3fd63fe934aec49.
 Project-specific reuse for Yongam RPG requested by the project owner. No blanket license is asserted for upstream project code; retain source attribution and all original notices.
 Three.js and GLTFLoader: MIT, see THREE-LICENSE.txt.
@@ -77,7 +77,7 @@ python - <<'PY'
 import json
 from pathlib import Path
 p=Path("dist/city-build.json")
-d=json.loads(p.read_text());d["status"]="browser-smoke-tested";d["template_revision"]="07ee1e25db0be50bcf6a6da85cebd754b91a94e0";d["core_revision"]="7bd651ee435aaf9398d6d7be729bc916a5c18830"
+d=json.loads(p.read_text());d["status"]="browser-smoke-tested";d["template_revision"]="6d661b92fdadffa1b1db7357128121533f8d369f";d["core_revision"]="7bd651ee435aaf9398d6d7be729bc916a5c18830"
 p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n")
 PY
 test -s dist/legacy/index.html
