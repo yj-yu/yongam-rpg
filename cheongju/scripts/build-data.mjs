@@ -258,9 +258,13 @@ for (const e of osm.elements) {
   if (c <= 3 && lanes > 0) w = Math.max(w * 0.6, Math.min(lanes * 3.3 + 2, 40));
   if (t.width && parseFloat(t.width) > 0 && c >= 4) w = Math.min(parseFloat(t.width), 14);
   if (t.oneway === 'yes' && c <= 3 && !(lanes > 0)) w *= 0.6;
+  // 보행자 거리(성안길 등): 거리뷰로 보면 상가 사이 8~10 m 폭 포장길. 면(area=yes)은 길 띠로 그리지 않는다
+  const ped = t.highway === 'pedestrian';
+  if (ped && t.area === 'yes') continue;
+  if (ped) w = parseFloat(t.width) > 0 ? Math.min(parseFloat(t.width), 14) : 8;
   const pts = ring(e.geometry);
   const oneway = t.oneway === 'yes' || t.oneway === '1' || t.junction === 'roundabout';
-  roads.push({ c, w: r1(w), pts: t.oneway === '-1' ? ring(e.geometry).reverse() : pts, name: t.name || '', bridge: !!(t.bridge && t.bridge !== 'no'), oneway: oneway || t.oneway === '-1' });
+  roads.push({ c, w: r1(w), pts: t.oneway === '-1' ? ring(e.geometry).reverse() : pts, name: t.name || '', bridge: !!(t.bridge && t.bridge !== 'no'), oneway: oneway || t.oneway === '-1', ped });
 }
 if (CAMPUS.length) { // 캠퍼스 안 길은 rpg 길로 대신한다
   const keep = [];
@@ -419,10 +423,21 @@ if (OV) {
   console.log('overture', OV.release, ovStats);
 }
 
+// 빈 칸 채우기: 거리뷰로 보면 성안길, 북문로 같은 원도심은 4~6층 상가가 빼곡한데 OSM과 Overture(ML)엔
+// 한 블록에 건물이 20여 채뿐이라 넓은 빈터처럼 보였다. 이미 건물이 꽤 있는 시가지(반경 100 m 안 8채 넘게)에서만
+// 길가 빈 자리에 낮은 상가 상자를 채운다. 아파트 단지(30 m 넘는 건물이 60 m 안)와 외곽은 건드리지 않는다
+const DG = 20, dens = new Map(), talls = new Map();
+for (const b of [...buildings, ...ovBuildings]) {
+  const k = Math.floor(b.cx / DG) + ',' + Math.floor(b.cz / DG);
+  dens.set(k, (dens.get(k) || 0) + 1); if (b.h > 30) talls.set(k, 1);
+}
+const around = (m, x, z, r) => { let n = 0; const i0 = Math.floor(x / DG), j0 = Math.floor(z / DG), R = Math.ceil(r / DG);
+  for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) n += m.get((i0 + a) + ',' + (j0 + b)) || 0; return n; };
+const urbanOK = (x, z) => around(dens, x, z, 100) >= 8 && !around(talls, x, z, 60);
 const fill = [];
 seed = 7;
-for (const r of (OV ? [] : roads)) {
-  if (r.c > 5 || r.c === 0) continue;
+for (const r of roads) {
+  if (r.c > 4 || r.c === 0) continue;
   const tall = r.c <= 2;
   for (let s = 0; s + 1 < r.pts.length; s++) {
     const a = r.pts[s], b = r.pts[s + 1];
@@ -438,7 +453,7 @@ for (const r of (OV ? [] : roads)) {
         if (d + w / 2 > L - 3) break;
         const off = r.w / 2 + 1.8 + dep / 2;
         const cx = a[0] + ux * d + nx * side * off, cz = a[1] + uz * d + nz * side * off;
-        const ok = inGu(cx, cz) && !inCampus(cx, cz, 15) && ![1, 2, 3, 4, 5, 6].includes(cAt(cx, cz)) && hAt(cx, cz) < 125 &&
+        const ok = urbanOK(cx, cz) && inGu(cx, cz) && !inCampus(cx, cz, 15) && ![1, 2, 3, 4, 5, 6].includes(cAt(cx, cz)) && hAt(cx, cz) < 125 &&
           Math.abs(hAt(cx + ux * 8, cz + uz * 8) - hAt(cx - ux * 8, cz - uz * 8)) < 5.5;
         if (ok) {
           const hx = ux * w / 2, hz = uz * w / 2, px = nx * dep / 2, pz = nz * dep / 2;
@@ -455,6 +470,22 @@ for (const r of (OV ? [] : roads)) {
       }
     }
   }
+}
+// 블록 안쪽: 원도심처럼 건물이 아주 빽빽한 곳(반경 100 m 안 20채 넘게)은 지도에 없는 골목 안 낮은 집과 상가를 18 m 격자로 채운다
+{
+  const nRoad = fill.length;
+  for (let z = Z0 + 9; z < Z0 + NZ * CELL; z += 18) for (let x = X0 + 9; x < X0 + NX * CELL; x += 18) {
+    if (around(dens, x, z, 100) < 20 || around(talls, x, z, 60) || cAt(x, z) !== 0 || !inGu(x, z) || inCampus(x, z, 15)) continue;
+    const rr = hash(Math.round(x), Math.round(z)), w = 9 + rr * 5, d = 9 + hash(Math.round(z), Math.round(x)) * 5;
+    const cx = x + (rr - 0.5) * 4, cz = z + (hash(Math.round(x * 3), Math.round(z)) - 0.5) * 4;
+    let pts = [[cx - w / 2, cz - d / 2], [cx + w / 2, cz - d / 2], [cx + w / 2, cz + d / 2], [cx - w / 2, cz + d / 2]];
+    if (area2(pts) > 0) pts.reverse();
+    if (!rectFree(pts)) continue;
+    const lv = 2 + Math.floor(rr * 3);
+    fill.push({ pts: pts.map(p => [r1(p[0]), r1(p[1])]), h: r1(lv * 3.0 + 0.6), k: 2 });
+    const bb = bbox(pts); gAdd(bb[0], bb[1], bb[2], bb[3], { t: 'b', pts, bb });
+  }
+  console.log('fill inside blocks', fill.length - nRoad);
 }
 console.log('fill buildings', fill.length);
 
@@ -481,6 +512,32 @@ if (fs.existsSync(PF)) for (const p of JSON.parse(fs.readFileSync(PF)).places) {
   places.push({ name: p.name.ko, en: p.name.en, kind: 'poi', cat: p.category, x: r1(toX(p.coordinates[0])), z: r1(toZ(p.coordinates[1])) });
 }
 
+// ── 시 바깥 바닥: 지도에 바닥 정보가 없는 칸(0)이 모두 회색 시가지로 그려졌다 ──
+// 거리뷰(흥덕구 신전동 등 외곽)는 논밭과 낮은 숲 언덕이다. 건물이 80 m 안에 없는 빈 칸은
+// 둘레보다 20 m 넘게 솟았거나 비탈이 가파르면 숲, 아니면 논밭으로 본다
+{
+  const near = new Uint8Array(NX * NZ);
+  for (const b of [...buildings, ...ovBuildings, ...fill.map(f => ({ cx: (f.pts[0][0] + f.pts[2][0]) / 2, cz: (f.pts[0][1] + f.pts[2][1]) / 2 }))]) {
+    const i = Math.round((b.cx - X0) / CELL), j = Math.round((b.cz - Z0) / CELL);
+    if (i >= 0 && j >= 0 && i < NX && j < NZ) near[j * NX + i] = 1;
+  }
+  // 상자 번지기로 반경 4칸(80 m) 안 건물 여부
+  const R = 3, acc = new Int32Array((NX + 1) * (NZ + 1));
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) acc[(j + 1) * (NX + 1) + i + 1] = near[j * NX + i] + acc[j * (NX + 1) + i + 1] + acc[(j + 1) * (NX + 1) + i] - acc[j * (NX + 1) + i];
+  const box = (i, j, r) => { const a = Math.max(0, i - r), b = Math.max(0, j - r), c = Math.min(NX, i + r + 1), d = Math.min(NZ, j + r + 1); return acc[d * (NX + 1) + c] - acc[b * (NX + 1) + c] - acc[d * (NX + 1) + a] + acc[b * (NX + 1) + a]; };
+  // 둘레 최저 높이(반경 15칸 = 300 m): 행, 열로 나눠 최솟값
+  const W = 15, rowMin = new Float32Array(NX * NZ), lowH = new Float32Array(NX * NZ);
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { let m = Infinity; for (let k = Math.max(0, i - W); k <= Math.min(NX - 1, i + W); k++) m = Math.min(m, H[j * NX + k]); rowMin[j * NX + i] = m; }
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { let m = Infinity; for (let k = Math.max(0, j - W); k <= Math.min(NZ - 1, j + W); k++) m = Math.min(m, rowMin[k * NX + i]); lowH[j * NX + i] = m; }
+  let nf = 0, nr = 0;
+  for (let j = 1; j < NZ - 1; j++) for (let i = 1; i < NX - 1; i++) {
+    const k = j * NX + i; if (C[k] !== 0 || box(i, j, R) >= 6) continue; // 마을 몇 채 사이 마당은 논밭 빛으로
+    const slope = Math.hypot(H[k + 1] - H[k - 1], H[k + NX] - H[k - NX]) / (2 * CELL);
+    if (H[k] - lowH[k] > 20 || slope > 0.14) { C[k] = 1; nf++; } else { C[k] = 8; nr++; }
+  }
+  console.log('outskirts: forest cells', nf, 'farmland cells', nr);
+}
+
 // ── 저장: 머리(world.json) + 1 km 조각 ─────────────────────
 const TILE = 1000;
 const tkey = (x, z) => Math.floor(x / TILE) + '_' + Math.floor(z / TILE);
@@ -497,7 +554,7 @@ for (const b of fill) { const n = b.pts.length; let cx = 0, cz = 0; for (const p
 let pieces = 0;
 for (const r of roads) {
   let cur = null, curK = null;
-  const flush = () => { if (cur && cur.length > 1) { const t = tile(curK); if (r.name) t.rn.push([t.r.length, r.name]); t.r.push([r.c, r.w, (r.bridge ? 1 : 0) | (r.oneway ? 2 : 0), ...flat(cur)]); pieces++; } };
+  const flush = () => { if (cur && cur.length > 1) { const t = tile(curK); if (r.name) t.rn.push([t.r.length, r.name]); t.r.push([r.c, r.w, (r.bridge ? 1 : 0) | (r.oneway ? 2 : 0) | (r.ped ? 4 : 0), ...flat(cur)]); pieces++; } };
   for (let i = 0; i + 1 < r.pts.length; i++) {
     const a = r.pts[i], b = r.pts[i + 1], k = tkey((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
     if (k !== curK) { flush(); cur = [a]; curK = k; }

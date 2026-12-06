@@ -52,7 +52,7 @@ const COVER_COL = [
   [0.50, 0.55, 0.45], // 캠퍼스
   [0.55, 0.53, 0.50], // 바위
   [0.50, 0.53, 0.44], // 캠퍼스 에셋 자리
-  [0.56, 0.58, 0.42], // 논밭
+  [0.54, 0.62, 0.26], // 논밭 (거리뷰: 가을 벼, 여름엔 더 푸름)
 ];
 export function buildTerrain(scene) {
   const S = 64; // 덩어리당 칸
@@ -300,9 +300,10 @@ export function buildRoads(scene, world) {
   const { mat, water, lineMat } = RM;
   const chunks = new Map(), wchunks = new Map(), lchunks = new Map();
   const segs = []; // 미니맵, 차 길 찾기용
+  const trees = []; // 가로수 줄
   // 교차로: 차도(동네길 이상) 두 개 넘게 만나는 점. 횡단보도를 긋고, 보도는 교차로 안에서 끊는다
   const ways = [];
-  for (const a of world.r) { const pts = []; for (let i = 3; i + 1 < a.length; i += 2) pts.push([a[i], a[i + 1]]); ways.push({ c: a[0], w: a[1], bridge: a[2] & 1, oneway: !!(a[2] & 2), pts }); }
+  for (const a of world.r) { const pts = []; for (let i = 3; i + 1 < a.length; i += 2) pts.push([a[i], a[i + 1]]); ways.push({ c: a[0], w: a[1], bridge: a[2] & 1, oneway: !!(a[2] & 2), ped: !!(a[2] & 4), pts }); }
   const nk = (x, z) => Math.round(x * 2) + ',' + Math.round(z * 2);
   const node = new Map();
   ways.forEach((r, wi) => { if (r.c > 4) return; r.pts.forEach((p, i) => { const k = nk(p[0], p[1]); let o = node.get(k); if (!o) node.set(k, o = { x: p[0], z: p[1], arms: [] }); o.arms.push({ wi, i }); }); });
@@ -316,6 +317,8 @@ export function buildRoads(scene, world) {
   const jgrid = new Map(), JG = 40;
   for (const j of junctions) { const k = Math.floor(j.x / JG) * 100003 + Math.floor(j.z / JG); (jgrid.get(k) || jgrid.set(k, []).get(k)).push(j); }
   const nearJ = (x, z) => { const gi = Math.floor(x / JG), gj = Math.floor(z / JG); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const j of jgrid.get((gi + a) * 100003 + gj + b) || []) if (Math.hypot(j.x - x, j.z - z) < j.R + 4) return true; return false; };
+  // 보행자 거리(성안길 같은 highway=pedestrian): 거리뷰에서 붉은 벽돌빛 블록 포장
+  const PED = lin([0.64, 0.46, 0.43]);
   const SIDE = lin([0.66, 0.63, 0.60]), WHITE = [0.86, 0.86, 0.86], BUSRED = lin([0.62, 0.22, 0.20]);
   // 중앙 버스 전용 차로: OSM에 표시가 없어 거리뷰로 확인한 길만 (관악로, 서울대입구역 로드뷰 2025-06)
   const BUS_ROADS = new Set(); // 청주: 중앙 버스 차로를 거리뷰로 확인한 길이 아직 없다
@@ -333,7 +336,7 @@ export function buildRoads(scene, world) {
     const mid = P[Math.floor(P.length / 2)];
     const map = c === 8 ? wchunks : chunks, key = chunkKey(mid[0], mid[1]);
     let B = map.get(key); if (!B) map.set(key, B = new GeoBuf());
-    ribbon(B, P, w, ROAD_Y[c], lin(ROAD_COL[c]), 0);
+    ribbon(B, P, w, ROAD_Y[c], r.ped ? PED : lin(ROAD_COL[c]), 0);
     if (c > 4 || r.bridge) return;
     let L = lchunks.get(key); if (!L) lchunks.set(key, L = new GeoBuf());
     // 보도: 차도(동네길 이상) 양옆, 교차로 안에서는 끊는다 (거리뷰: 서울대입구역, 신림역 큰길은 3~5 m 보도)
@@ -342,6 +345,7 @@ export function buildRoads(scene, world) {
     for (const p of P) { if (nearJ(p[0], p[1])) { if (run.length > 1) runs.push(run); run = []; } else run.push(p); }
     if (run.length > 1) runs.push(run);
     for (const q of runs) { ribbon(B, q, sw, ROAD_Y[c] + 0.12, SIDE, w / 2 + sw / 2); ribbon(B, q, sw, ROAD_Y[c] + 0.12, SIDE, -(w / 2 + sw / 2)); }
+    if (c <= 3) for (const q of runs) trees.push({ q, off: w / 2 + sw * 0.55 }); // 가로수 자리: 보도 바깥쪽
     if (c <= 3 && w >= 9) {
       // 가운데 노란 겹선, 가장자리 흰 선, 차로 사이 흰 점선
       // 붉은 중앙 버스 차로: 양방향 길은 가운데 선 양옆, 방향별로 나뉜 길은 왼쪽(안쪽) 차로
@@ -391,7 +395,7 @@ export function buildRoads(scene, world) {
   for (const B of wchunks.values()) { const m = B.mesh(water); group.add(m); }
   for (const B of lchunks.values()) { const m = B.mesh(lineMat); m.userData.far = 900; group.add(m); }
   scene.add(group);
-  return { group, segs };
+  return { group, segs, trees };
 }
 function ribbon(B, P, w, dy, col, off) {
   const n = P.length, hw = w / 2;
@@ -554,4 +558,51 @@ export function pointInPoly(x, z, flat) {
     if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
   }
   return c;
+}
+
+// 가로수: 거리뷰에서 청주 큰길(월평로, 사직대로 등) 양옆은 플라타너스, 은행나무가 10 m 남짓 간격으로 선다.
+// 차도(보조도로 이상) 보도 바깥쪽에 줄지어 심는다. 건물 안이나 다른 차도 위는 건너뛴다
+let STM = null;
+export function buildStreetTrees(scene, rows, coll, onRoad, density = 1) {
+  if (!STM) {
+    const crown = new THREE.IcosahedronGeometry(1, 0);
+    const trunk = new THREE.CylinderGeometry(0.14, 0.2, 1, 5); trunk.translate(0, 0.5, 0);
+    STM = { crown, trunk, mats: [new THREE.MeshStandardMaterial({ color: 0x6e9a4a, emissive: 0x16240c, roughness: 1, flatShading: true }), new THREE.MeshStandardMaterial({ color: 0x8aa64a, emissive: 0x1c2a0c, roughness: 1, flatShading: true })],
+      trunkMat: new THREE.MeshStandardMaterial({ color: 0x8a8070, roughness: 1 }) };
+  }
+  const step = 11 / Math.max(0.3, density), pts = [[], []];
+  for (const { q, off } of rows) {
+    let acc = step * 0.5;
+    for (let i = 0; i + 1 < q.length; i++) {
+      const [ax, az] = q[i], [bx, bz] = q[i + 1], L = Math.hypot(bx - ax, bz - az); if (!L) continue;
+      const nx = -(bz - az) / L, nz = (bx - ax) / L;
+      for (; acc < L; acc += step) {
+        const t = acc / L, mx = ax + (bx - ax) * t, mz = az + (bz - az) * t;
+        for (const sd of [1, -1]) {
+          const x = mx + nx * off * sd, z = mz + nz * off * sd;
+          if (coll && coll.push({ x, z }, 1.2) || onRoad && onRoad(x, z, 0.8)) continue;
+          const r = rnd(Math.round(x), Math.round(z));
+          pts[r < 0.7 ? 0 : 1].push(x, heightAt(x, z), z, 7 + r * 4, r * 6.28);
+        }
+      }
+      acc -= L;
+    }
+  }
+  const group = new THREE.Group();
+  const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  pts.forEach((a, kind) => {
+    const n = a.length / 5; if (!n) return;
+    const im = new THREE.InstancedMesh(STM.crown, STM.mats[kind], n), it = new THREE.InstancedMesh(STM.trunk, STM.trunkMat, n);
+    for (let k = 0; k < n; k++) {
+      const [x, y, z, h, rot] = a.slice(k * 5, k * 5 + 5);
+      qq.setFromAxisAngle(up, rot);
+      p.set(x, y + h * 0.62, z); s.set(h * 0.3, h * 0.34, h * 0.3); m4.compose(p, qq, s); im.setMatrixAt(k, m4);
+      p.set(x, y - 0.3, z); s.set(1, h * 0.5, 1); m4.compose(p, qq, s); it.setMatrixAt(k, m4);
+    }
+    im.computeBoundingSphere(); it.computeBoundingSphere(); im.receiveShadow = true;
+    it.userData.far = im.userData.far = 1200;
+    group.add(im, it);
+  });
+  scene.add(group);
+  return group;
 }

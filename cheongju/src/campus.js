@@ -93,6 +93,25 @@ function mergeByMaterial(sc) {
   return { node: keep, made, merged: drop.filter(o => o.userData.merged).length };
 }
 
+// 학교 RPG 외벽은 4x4 외벽 그림 묶음(atlas)에서 건물마다 한 칸을 고르는 셰이더(campus-facades.js patch)로 그린다.
+// GLB로 내보내면 셰이더가 빠져 묶음 전체가 한 벽에 깔려 파랗게 보였다(거리뷰의 충북대는 붉은 벽돌).
+// 정점 속성 fsd(종류, 씨앗)와 uv(칸 단위, y<1은 1층)로 같은 칸을 다시 고른다. 밤 창, 간판 빛은 뺀 낮 판
+function facade(mat) {
+  if (mat.userData.facade) return; mat.userData.facade = 1;
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = 'attribute vec2 fsd;\nvarying vec2 vFsd;\nvarying vec2 vRu;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vFsd = fsd; vRu = uv;');
+    sh.fragmentShader = 'varying vec2 vFsd;\nvarying vec2 vRu;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+      'vec4 fcTex = vec4(0.9, 0.9, 0.9, 1.0);\n' +
+      'if (vFsd.x > -0.5) { float ti = floor(vFsd.x + 0.5) * 2.0 + (vRu.y < 1.0 ? 1.0 : 0.0); float row = floor(ti * 0.25 + 0.01); vec2 cell = vec2(ti - row * 4.0, row);\n' +
+      '  vec2 au = (cell + 0.02 + fract(vRu) * 0.96) * 0.25; fcTex = texture2D(map, au);\n' +
+      '  float sg = smoothstep(0.55, 0.8, min(fcTex.r, fcTex.b) - fcTex.g); fcTex.rgb = mix(fcTex.rgb, vec3(0.86, 0.84, 0.8), sg);\n' +
+      '  fcTex.rgb *= mix(0.72, 1.0, smoothstep(-0.05, 0.72, vRu.y)); }\n' +
+      'diffuseColor *= fcTex;');
+  };
+  mat.customProgramCacheKey = () => 'campus-facade-v1';
+  mat.needsUpdate = true;
+}
+
 export function makeCampus(scene, c, onProgress) {
   const root = new THREE.Group();
   root.name = 'campus-' + c.id;
@@ -114,6 +133,8 @@ export function makeCampus(scene, c, onProgress) {
           o.castShadow = !/ground|asphalt|sidewalk|markings|labels/.test(o.name); o.receiveShadow = true;
           const ms = Array.isArray(o.material) ? o.material : [o.material];
           for (const m of ms) { if (m.map) { m.map.anisotropy = 4; fixCutout(m); } m.fog = true; }
+          const fa = o.geometry.getAttribute('_fsd');
+          if (fa && o.material.map) { o.geometry.setAttribute('fsd', fa); o.geometry.deleteAttribute('_fsd'); facade(o.material); }
         });
         const r = mergeByMaterial(sc);
         root.add(r.node);

@@ -1,7 +1,7 @@
 // 청주 오픈월드: 걷기, 운전, 비행 (city 관악구 엔진을 청주 전체로 넓히고 1 km 조각을 가까운 곳만 불러온다)
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { loadData, loadTile, disposeGroup, heightAt, buildTerrain, buildBuildings, buildRoads, buildTrees, roadIndex, Collider, pointInPoly, bounds } from './world.js';
+import { loadData, loadTile, disposeGroup, heightAt, buildTerrain, buildBuildings, buildRoads, buildTrees, buildStreetTrees, roadIndex, Collider, pointInPoly, bounds } from './world.js';
 import { setupTouch, LOW } from './touch.js';
 import { L, LANG } from './i18n.js';
 import { makeCampus, campusFootprints } from './campus.js';
@@ -87,7 +87,8 @@ async function addTile(key, data) {
   const onRoad = roadIndex(rres.segs);
   tiles.set(key, { group: g, ids, segs: rres.segs, onRoad, far: [] });
   const tr = buildTrees(g, coll, (x, z, p) => onRoad(x, z, p) || onRoadAll(x, z, p), [i * S, j * S, (i + 1) * S, (j + 1) * S], LOW ? 0.45 : 1);
-  const far = [...bres.group.children, ...rres.group.children, ...tr.children].filter(m => m.userData.far);
+  const st = buildStreetTrees(g, rres.trees, coll, (x, z, p) => onRoad(x, z, p) || onRoadAll(x, z, p), LOW ? 0.5 : 1);
+  const far = [...bres.group.children, ...rres.group.children, ...tr.children, ...st.children].filter(m => m.userData.far);
   tiles.get(key).far = far; farObjs.push(...far);
   map?.addBuildings(bres.coll);
 }
