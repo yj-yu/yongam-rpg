@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>청주 오픈월드: 청주 시가지를 3D로 | Cheongju Open World</title>
+  <meta name="description" content="청주 시가지 전체를 실제 지도, 고도, 건물 자료로 세운 웹 3D 가상 공간. 비공식 팬 프로젝트." />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1218; font-family: Pretendard, system-ui, sans-serif; color: #fff; }
+    canvas#c { display: block; width: 100%; height: 100%; }
+    .glass { background: rgba(14, 18, 24, .62); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; }
+    #hud { position: fixed; top: 14px; left: 14px; padding: 10px 14px; min-width: 210px; font-size: 13px; line-height: 1.55; pointer-events: none; }
+    #hud .t { font-weight: 800; font-size: 15px; letter-spacing: -.2px; }
+    #hud .where { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    #hud .sub { color: #b9c4d0; }
+    #hud .mode { display: inline-block; padding: 1px 8px; border-radius: 99px; background: #3b82f6; font-weight: 700; font-size: 12px; margin-right: 6px; }
+    #speed { position: fixed; right: 260px; bottom: 22px; font-size: 34px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,.6); display: none; }
+    #speed small { font-size: 14px; font-weight: 600; margin-left: 4px; }
+    #mini { position: fixed; right: 14px; bottom: 14px; width: 230px; height: 230px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(255,255,255,.7); box-shadow: 0 4px 18px rgba(0,0,0,.45); }
+    #mini canvas { width: 100%; height: 100%; }
+    #keys { position: fixed; left: 14px; bottom: 14px; padding: 10px 14px; font-size: 12.5px; line-height: 1.7; color: #dbe3ea; }
+    #keys b { display: inline-block; min-width: 22px; padding: 0 5px; margin-right: 3px; text-align: center; border-radius: 5px; background: rgba(255,255,255,.16); color: #fff; font-weight: 700; }
+    #bigmap { position: fixed; inset: 0; background: rgba(8,10,14,.82); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; }
+    #bigmap canvas { max-width: 94vw; max-height: 84vh; border-radius: 10px; cursor: crosshair; box-shadow: 0 8px 40px rgba(0,0,0,.6); }
+    #bigmap .hint { font-size: 14px; color: #cbd5e1; }
+    #jump { position: fixed; top: 14px; right: 14px; padding: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; max-height: 60vh; overflow: auto; }
+    #jump button { all: unset; cursor: pointer; padding: 5px 10px; border-radius: 7px; color: #e5edf5; }
+    #jump button:hover { background: rgba(255,255,255,.14); }
+    #jump .h { font-weight: 800; padding: 2px 10px 4px; color: #9fb0c2; font-size: 12px; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #1d2a3a, #0b0f15); z-index: 10; }
+    #loading h1 { margin: 0; font-size: 40px; font-weight: 900; letter-spacing: -1px; }
+    #loading p { margin: 0; color: #9fb0c2; }
+    #bar { width: 280px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+    #bar i { display: block; height: 100%; width: 0; background: #60a5fa; transition: width .2s; }
+    #start { all: unset; cursor: pointer; padding: 12px 34px; border-radius: 99px; background: #3b82f6; font-weight: 800; font-size: 17px; display: none; }
+    #start:hover { background: #2563eb; }
+    #toast { position: fixed; top: 22%; left: 50%; transform: translateX(-50%); padding: 10px 18px; font-size: 16px; font-weight: 700; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    #credit { position: fixed; right: 14px; bottom: 250px; font-size: 10.5px; color: rgba(255,255,255,.65); text-align: right; text-shadow: 0 1px 3px #000; }
+    #lang { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); padding: 4px 12px; font-size: 12px; color: #dbe3ea; text-decoration: none; z-index: 11; }
+    #legacy { color: #9fb0c2; font-size: 12px; }
+    #legacy a { color: #9fc5ff; }
+    #jumpbtn { display: none; }
+    body.touch #keys, body.touch #credit, body.touch #cross { display: none !important; }
+    body.touch #mini { width: 120px; height: 120px; top: 92px; right: 10px; bottom: auto; }
+    body.touch #hud { min-width: 0; font-size: 11px; padding: 6px 10px; top: 8px; left: 8px; }
+    body.touch #hud .where { font-size: 14px; }
+    body.touch #lang { top: auto; bottom: 160px; left: 22px; transform: none; }
+    body.touch #portal { top: 96px !important; left: 8px !important; font-size: 12px !important; }
+    body.touch #jump { display: none; top: 52px; right: 10px; max-height: 50vh; }
+    body.touch #jump.open { display: flex; }
+    body.touch #jumpbtn { display: block; position: fixed; top: 10px; right: 10px; all: unset; position: fixed; top: 10px; right: 10px; padding: 7px 12px; border-radius: 99px; background: rgba(14,18,24,.7); font-size: 13px; font-weight: 700; }
+    body.touch #speed { right: 16px; bottom: 170px; font-size: 24px; }
+    #touchui #stick { position: fixed; left: 22px; bottom: 26px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); touch-action: none; }
+    #touchui #stick i { position: absolute; left: 36px; top: 36px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.55); }
+    #touchui #tbtns { position: fixed; right: 12px; bottom: 18px; display: grid; grid-template-columns: repeat(3, 58px); gap: 8px; }
+    #touchui button { all: unset; text-align: center; height: 44px; line-height: 44px; border-radius: 12px; background: rgba(14,18,24,.62); border: 1px solid rgba(255,255,255,.25); font-size: 13px; font-weight: 700; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #touchui button.on { background: #3b82f6; }
+    #cross { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(255,255,255,.7); display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud" class="glass">
+    <div class="t" id="title">청주 오픈월드</div>
+    <div class="where" id="where">—</div>
+    <div class="sub" id="near"></div>
+    <div class="sub"><span class="mode" id="mode">걷기</span><span id="alt"></span></div>
+  </div>
+  <a id="portal" class="glass" target="_blank" rel="noopener" style="display:none;position:fixed;top:130px;left:14px;padding:8px 14px;color:#fff;font-weight:800;text-decoration:none;font-size:14px"></a>
+  <div id="speed"><span id="spd">0</span><small>km/h</small></div>
+  <div id="mini"><canvas id="minic" width="460" height="460"></canvas></div>
+  <div id="credit">지도 © OpenStreetMap contributors (ODbL), 고도 AWS Terrain Tiles (SRTM 외)<br />건물 바닥 보강 © Overture Maps Foundation (ODbL), 비공식 팬 프로젝트</div>
+  <div id="keys" class="glass">
+    <div><b>클릭</b>마우스로 둘러보기, <b>Esc</b>풀기</div>
+    <div><b>WASD</b>이동 <b>Shift</b>달리기 <b>Space</b>점프, 위로</div>
+    <div><b>F</b>차 타고 내리기 <b>G</b>날기 <b>M</b>큰 지도(눌러서 이동)</div>
+    <div><b>C</b>아래로(날 때) <b>휠</b>카메라 거리 <b>K</b>옷 바꾸기 <b>H</b>도움말 숨기기</div>
+  </div>
+  <button id="jumpbtn">바로 가기</button>
+  <div id="jump" class="glass"></div>
+  <div id="cross"></div>
+  <div id="bigmap"><canvas id="bigc"></canvas><div class="hint" id="bighint">원하는 곳을 누르면 그리로 이동해요. M 또는 Esc로 닫기</div></div>
+  <div id="toast" class="glass"></div>
+  <div id="loading">
+    <h1 id="ltitle">청주 오픈월드</h1>
+    <p id="lsub" style="max-width:520px;text-align:center;line-height:1.5">청주 시가지 전체를 실제 지도, 고도, 건물 자료로 세운 가상 공간입니다. 걷고, 차를 몰고, 날 수 있어요.</p>
+    <p id="lmsg">청주 지도를 불러오는 중…</p>
+    <div id="bar"><i></i></div>
+    <button id="start">▶ 시작하기</button>
+    <p id="legacy">예전 용암동 판: <a href="yongam/">용암동 상세 월드</a>, <a href="legacy/">처음 판</a></p>
+  </div>
+  <a id="lang" class="glass" href="?lang=en">English</a>
+  <script type="module" src="/src/i18n-dom.js"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,18 +1,32 @@
-# 용암동 | Yongam RPG
+# 청주 | Cheongju World
 
-**학교를 지나 공원으로. 청주의 일상을 잇는 골목.**
+**용암동에서 시작해 청주 시가지 전체로. 실제 지도 위를 걷고, 달리고, 날아 보세요.**
 
-청주 용암동의 실제 도로와 건물 외곽선으로 만든, 거리 안에서 캐릭터로 걸어볼 수 있는 3D 가상 동네입니다. 용암초등학교, 원봉중학교, 청석고등학교, 용암주공1단지, 덕일마이빌, 청주시립도서관과 망골공원을 이어 봅니다.
+청주 시가지 전체(약 17km × 15km)를 실제 OpenStreetMap 도로와 건물, 지형 고도로 세운 웹 3D 가상 공간입니다. 용암동 망골조각공원에서 시작하고, 충북대학교와 한국교원대학교 캠퍼스에는 각 학교 RPG의 장면이 실제 자리에 들어가 있어 그대로 학교 RPG로 넘어갈 수 있습니다. 비공식 팬 프로젝트입니다.
 
-에타버스의 독립된 동네 사례입니다. 캠퍼스, 마을과 도시가 같은 방식으로 각자의 저장소에서 발전하고, 검토를 거쳐 하나의 허브에 연결될 수 있습니다.
+[청주 월드 열기](https://yj-yu.github.io/yongam-rpg/) | [English](https://yj-yu.github.io/yongam-rpg/?lang=en) | [용암동 상세 월드](https://yj-yu.github.io/yongam-rpg/yongam/) | [처음 판](https://yj-yu.github.io/yongam-rpg/legacy/)
+
+![청주 월드에서 걷는 화면](docs/images/cheongju-walk.jpg)
+
+## 청주 월드 조작
+
+- **걷기**: W A S D 또는 방향키, 마우스로 시선. Shift로 달리기, Space로 뛰기.
+- **차와 날기**: F로 차를 타고 G로 하늘을 납니다. 하늘에서는 Space로 오르고 C로 내려갑니다.
+- **지도와 이동**: M으로 큰 지도, 위쪽 단추로 용암동, 충북대, 성안길, 상당공원, 무심천, 교원대 같은 자리로 바로 갑니다.
+- **휴대폰**: 왼쪽 스틱으로 걷고 화면을 끌어 시선을 돌립니다. 그래픽은 자동으로 가볍게 바뀝니다.
+- **캠퍼스**: 충북대나 교원대 안에 들어가면 학교 RPG로 들어가는 링크가 뜹니다.
+
+![하늘에서 본 충북대 캠퍼스](docs/images/cheongju-cbnu.jpg)
+
+지도 © OpenStreetMap contributors (ODbL), 건물 바닥 보강 © Overture Maps Foundation (ODbL), 고도 AWS Terrain Tiles. 건물 높이는 자료가 없으면 추정이고 외벽은 양식화된 표현입니다.
+
+---
+
+# 용암동 판 | Yongam RPG
+
+아래는 [처음 판](https://yj-yu.github.io/yongam-rpg/legacy/)의 설명입니다. 용암동의 실제 도로와 건물 외곽선으로 만든 3D 가상 동네로, 용암초등학교, 원봉중학교, 청석고등학교, 용암주공1단지, 덕일마이빌, 청주시립도서관과 망골공원을 이어 봅니다.
 
 ![용암동 3D 거리의 실제 실행 화면. 외벽은 양식화된 표현입니다.](docs/images/yongam-walk.jpg)
-
-## WORLD 엔진 전환 안내 / Engine transition
-
-새 WORLD 엔진은 실제 DEM과 기존 RPG 이동, 하늘, 자연환경, 조명 시스템을 사용합니다. 새 빌드의 브라우저 검사 통과 후에만 기본 화면을 교체하며, 기존 버전은 [Classic / 이전 버전](https://yj-yu.github.io/yongam-rpg/legacy/)에 보존하도록 배포를 구성했습니다. 아래 기존 기능 설명은 Classic 버전 기준이며, 새 배포 성공 여부는 [Actions](https://github.com/yj-yu/yongam-rpg/actions/workflows/pages.yml)에서 확인하세요. 새 엔진의 건물 높이와 외관은 아직 대부분 추정입니다.
-
-The new WORLD runtime is gated on desktop/mobile browser smoke tests; the previous runtime is retained at /legacy/ upon a successful rollout. The feature descriptions below refer to the classic version until the new release is verified.
 
 ## 둘러보기
 
@@ -58,7 +72,7 @@ The new WORLD runtime is gated on desktop/mobile browser smoke tests; the previo
 
 ## 실행하기
 
-[용암동에서 걸어보기](https://yj-yu.github.io/yongam-rpg/) | [배포 실행](https://github.com/yj-yu/yongam-rpg/actions/workflows/pages.yml) | [에타버스 허브](https://yj-yu.github.io/univ-rpg/)
+[청주 월드](https://yj-yu.github.io/yongam-rpg/) | [용암동 처음 판](https://yj-yu.github.io/yongam-rpg/legacy/) | [배포 실행](https://github.com/yj-yu/yongam-rpg/actions/workflows/pages.yml) | [에타버스 허브](https://yj-yu.github.io/univ-rpg/)
 
 배포 실행과 실제 접속 확인은 구분합니다. 검증 범위는 [구현 인계](HANDOFF.md), 개별 지도 형상의 남은 조사 항목은 [재현 목록](docs/RECONSTRUCTION-AUDIT.md)에 기록합니다.
 
@@ -82,6 +96,9 @@ python3 -m http.server 8080 --directory dist
 ---
 
 ## English
+
+**Cheongju World.** The site now opens a 3D world of all of urban Cheongju built from real OpenStreetMap roads and buildings, Overture footprints and terrain elevation. You start at Manggol Sculpture Park in Yongam-dong; the Chungbuk National University and Korea National University of Education campuses come from their own campus RPGs and link into them. Walk with W A S D, drive with F, fly with G, open the map with M; phones get a touch stick and lighter graphics. Add `?lang=en` for English. The earlier Yongam versions remain at [/yongam/](https://yj-yu.github.io/yongam-rpg/yongam/) and [/legacy/](https://yj-yu.github.io/yongam-rpg/legacy/); the text below describes the first version. Unofficial fan project.
+
 
 **A walk through the real streets of Yongam-dong, Cheongju.**
 
