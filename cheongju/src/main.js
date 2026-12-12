@@ -1,11 +1,12 @@
 // 청주 오픈월드: 걷기, 운전, 비행 (city 관악구 엔진을 청주 전체로 넓히고 1 km 조각을 가까운 곳만 불러온다)
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { loadData, loadTile, disposeGroup, heightAt, buildTerrain, buildBuildings, buildRoads, buildTrees, buildStreetTrees, roadIndex, Collider, pointInPoly, bounds } from './world.js';
+import { loadData, loadTile, disposeGroup, heightAt, coverAt, buildTerrain, buildBuildings, buildRoads, buildTrees, buildStreetTrees, roadIndex, Collider, pointInPoly, bounds } from './world.js';
 import { setupTouch, LOW } from './touch.js';
 import { L, LANG } from './i18n.js';
 import { makeCampus, campusFootprints } from './campus.js';
 import { makeMap } from './map.js';
+import { makeCitizens } from './citizens.js';
 import { makeSuit, setThrust } from './suit.js';
 
 const $ = id => document.getElementById(id);
@@ -85,7 +86,7 @@ async function addTile(key, data) {
   const ids = coll.add(bres.coll);
   const rres = buildRoads(g, data);
   const onRoad = roadIndex(rres.segs);
-  tiles.set(key, { group: g, ids, segs: rres.segs, onRoad, far: [] });
+  tiles.set(key, { group: g, ids, segs: rres.segs, sidewalks: rres.sidewalks, onRoad, far: [] });
   const tr = buildTrees(g, coll, (x, z, p) => onRoad(x, z, p) || onRoadAll(x, z, p), [i * S, j * S, (i + 1) * S, (j + 1) * S], LOW ? 0.45 : 1);
   const st = buildStreetTrees(g, rres.trees, coll, (x, z, p) => onRoad(x, z, p) || onRoadAll(x, z, p), LOW ? 0.5 : 1);
   const far = [...bres.group.children, ...rres.group.children, ...tr.children, ...st.children].filter(m => m.userData.far);
@@ -229,7 +230,7 @@ const st = {
   pos: new THREE.Vector3(spawn.x + 18, 0, spawn.z + 6), vy: 0, yaw: Math.PI, onGround: true,
   camYaw: Math.PI * 0.95, camPitch: 0.28, camDist: 7, lastMouse: 0,
   car: { pos: new THREE.Vector3(spawn.x + 10, 0, spawn.z + 14), yaw: Math.PI / 2, speed: 0, steer: 0 },
-  walkPhase: 0, flyVel: new THREE.Vector3(),
+  walkPhase: 0, gait: 0, airborne: 0, flyVel: new THREE.Vector3(),
 };
 st.pos.y = heightAt(st.pos.x, st.pos.z);
 st.car.pos.y = heightAt(st.car.pos.x, st.car.pos.z);
@@ -332,7 +333,7 @@ function updateWalk(dt) {
   const fwd = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
   const side = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
   const run = keys.has('ShiftLeft') || keys.has('ShiftRight');
-  const sp = run ? 9 : 4.2;
+  const sp = run ? 9 : 4.2, x0 = st.pos.x, z0 = st.pos.z;
   const moving = fwd || side;
   if (moving) {
     // 카메라가 보는 쪽 기준 (카메라는 camYaw 방향에서 캐릭터를 본다 → 앞 = -camYaw 방향)
@@ -340,8 +341,7 @@ function updateWalk(dt) {
     const tx = Math.sin(a), tz = Math.cos(a);
     st.pos.x += tx * sp * dt; st.pos.z += tz * sp * dt;
     let d = a - st.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); st.yaw += d * Math.min(1, dt * 12);
-    st.walkPhase += dt * sp * 1.7;
-  } else st.walkPhase *= 0.85;
+  }
   coll.push(st.pos, 0.35, st.pos.y + 0.5);
   const g = heightAt(st.pos.x, st.pos.z);
   if (keys.has('Space') && st.onGround) { st.vy = 6; st.onGround = false; }
@@ -349,9 +349,18 @@ function updateWalk(dt) {
   if (st.pos.y <= g) { st.pos.y = g; st.vy = 0; st.onGround = true; }
   clampWorld(st.pos);
   person.position.copy(st.pos); person.rotation.set(0, st.yaw, 0);
-  const u = person.userData, s = Math.sin(st.walkPhase) * (moving ? (run ? 0.9 : 0.6) : 0);
+  // 충돌과 경계 보정 후 실제 이동만 반영한다. 정지할 때 발 순서는 유지한다.
+  const travel = moving && st.onGround ? Math.min(sp * dt, Math.hypot(st.pos.x - x0, st.pos.z - z0)) : 0;
+  const blend = 1 - Math.exp(-14 * dt);
+  st.walkPhase = (st.walkPhase + travel * (run ? 1.45 : 1.85)) % (2 * Math.PI);
+  st.gait += ((run ? 0.87 : 0.57) * travel / Math.max(0.0001, sp * dt) - st.gait) * blend;
+  st.airborne += ((st.onGround ? 0 : 1) - st.airborne) * blend;
+  const u = person.userData, s = Math.sin(st.walkPhase) * st.gait, air = st.airborne;
   setThrust(person, st.onGround ? 0 : 0.25, performance.now() / 1000);
-  u.la.rotation.x = s; u.ra.rotation.x = -s; u.ll.rotation.x = -s * 0.9; u.rl.rotation.x = s * 0.9; u.la.rotation.z = u.ra.rotation.z = 0;
+  u.la.rotation.set(s - air * 0.35, 0, -air * 0.5);
+  u.ra.rotation.set(-s - air * 0.35, 0, air * 0.5);
+  u.ll.rotation.x = -s * 0.9 - air * 0.45;
+  u.rl.rotation.x = s * 0.9 + air * 0.18;
 }
 function updateFly(dt) {
   const fwd = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
@@ -491,6 +500,9 @@ function updateHud(dt) {
 
 // ── 시작, 루프 ────────────────────────────────────────
 $('start').onclick = () => { $('loading').style.display = 'none'; if (!TOUCH) canvas.requestPointerLock?.()?.catch?.(() => {}); toast('📍 ' + (LANG === 'en' ? SPAWN.en : SPAWN.ko) + L(' (G 날기, F 차, M 지도)', ' (G fly, F car, M map)')); };
+const citizens = makeCitizens(scene, tiles, TS(), LOW, heightAt, (x, z) =>
+  coverAt(x, z) !== 3 && !onRoadAll(x, z, 0.35) && !coll.push({ x, z }, 0.4),
+  (x, z) => coll.push({ x, z }, 0.1));
 const clock = new THREE.Clock();
 let fpsT = 0, frames = 0;
 function loop() {
@@ -501,6 +513,7 @@ function loop() {
   updateCamera(dt);
   for (const c of campuses) c.update(st.pos);
   stream(dt, st.pos.x, st.pos.z, Math.max(0, st.pos.y - heightAt(st.pos.x, st.pos.z)));
+  citizens.update(dt, st);
   updateHud(dt);
   map.drawMini(st, camera);
   renderer.render(scene, camera);
@@ -515,5 +528,5 @@ function loop() {
 }
 loop();
 // 시험용: 화면 없이 n 프레임 진행
-const tick = (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) { if (st.mode === 'walk') updateWalk(dt); else if (st.mode === 'drive') updateCar(dt); else updateFly(dt); updateCamera(dt); } };
-window.__game = { tiles, world, campuses, get fps() { return window.__fps; }, st, teleport, shot, endShot, setMode, renderer, scene, camera, keys, tick };
+const tick = (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) { if (st.mode === 'walk') updateWalk(dt); else if (st.mode === 'drive') updateCar(dt); else updateFly(dt); updateCamera(dt); citizens.update(dt, st); } };
+window.__game = { citizens, tiles, world, campuses, get fps() { return window.__fps; }, st, teleport, shot, endShot, setMode, renderer, scene, camera, keys, tick };

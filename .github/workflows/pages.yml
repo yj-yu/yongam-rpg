@@ -27,7 +27,7 @@ jobs:
         run: |
           python -m pip install Pillow numpy
           npm install --prefix "$RUNNER_TEMP/browser-qa" playwright@1.51.1
-          "$RUNNER_TEMP/browser-qa/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/browser-qa/node_modules/.bin/playwright" install chromium
       - name: Build and verify WORLD engine before deployment
         run: NODE_PATH="$RUNNER_TEMP/browser-qa/node_modules" bash tools/build-world-release.sh
       - name: Build Cheongju city world as the site root

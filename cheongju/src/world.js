@@ -301,6 +301,7 @@ export function buildRoads(scene, world) {
   const chunks = new Map(), wchunks = new Map(), lchunks = new Map();
   const segs = []; // 미니맵, 차 길 찾기용
   const trees = []; // 가로수 줄
+  const sidewalks = []; // 화면에 그린 보도 구간만 시민 보행에 재사용한다
   // 교차로: 차도(동네길 이상) 두 개 넘게 만나는 점. 횡단보도를 긋고, 보도는 교차로 안에서 끊는다
   const ways = [];
   for (const a of world.r) { const pts = []; for (let i = 3; i + 1 < a.length; i += 2) pts.push([a[i], a[i + 1]]); ways.push({ c: a[0], w: a[1], bridge: a[2] & 1, oneway: !!(a[2] & 2), ped: !!(a[2] & 4), pts }); }
@@ -337,6 +338,7 @@ export function buildRoads(scene, world) {
     const map = c === 8 ? wchunks : chunks, key = chunkKey(mid[0], mid[1]);
     let B = map.get(key); if (!B) map.set(key, B = new GeoBuf());
     ribbon(B, P, w, ROAD_Y[c], r.ped ? PED : lin(ROAD_COL[c]), 0);
+    if (c === 6 && !r.bridge) sidewalks.push({ q: P, off: 0, dy: ROAD_Y[c] });
     if (c > 4 || r.bridge) return;
     let L = lchunks.get(key); if (!L) lchunks.set(key, L = new GeoBuf());
     // 보도: 차도(동네길 이상) 양옆, 교차로 안에서는 끊는다 (거리뷰: 서울대입구역, 신림역 큰길은 3~5 m 보도)
@@ -345,6 +347,9 @@ export function buildRoads(scene, world) {
     for (const p of P) { if (nearJ(p[0], p[1])) { if (run.length > 1) runs.push(run); run = []; } else run.push(p); }
     if (run.length > 1) runs.push(run);
     for (const q of runs) { ribbon(B, q, sw, ROAD_Y[c] + 0.12, SIDE, w / 2 + sw / 2); ribbon(B, q, sw, ROAD_Y[c] + 0.12, SIDE, -(w / 2 + sw / 2)); }
+    // 차도와 가로수 사이. 고속도로와 다리, 교차로 안쪽은 제외한다.
+    if (c > 0) for (const q of runs) for (const sign of [-1, 1])
+      sidewalks.push({ q, off: (w / 2 + (c === 4 ? 0.9 : 0.7)) * sign, dy: ROAD_Y[c] + 0.12 });
     if (c <= 3) for (const q of runs) trees.push({ q, off: w / 2 + sw * 0.55 }); // 가로수 자리: 보도 바깥쪽
     if (c <= 3 && w >= 9) {
       // 가운데 노란 겹선, 가장자리 흰 선, 차로 사이 흰 점선
@@ -395,7 +400,7 @@ export function buildRoads(scene, world) {
   for (const B of wchunks.values()) { const m = B.mesh(water); group.add(m); }
   for (const B of lchunks.values()) { const m = B.mesh(lineMat); m.userData.far = 900; group.add(m); }
   scene.add(group);
-  return { group, segs, trees };
+  return { group, segs, trees, sidewalks };
 }
 function ribbon(B, P, w, dy, col, off) {
   const n = P.length, hw = w / 2;
